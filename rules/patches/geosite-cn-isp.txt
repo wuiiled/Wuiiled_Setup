@@ -65,9 +65,13 @@ exclude:dat:chinaunicom@!cn
 exclude:dat:chinatelecom@!cn
 exclude:dat:geolocation-!cn
 
-# 实锤含海外区国外 IP 的多区域公共云根域
+# 实锤含海外区国外 IP 的多区域公共云根域及上游漏标 @!cn 的海外业务域
 exclude:aliyuncs.com
 exclude:myqcloud.com
+exclude:lazada.com
+exclude:alipayplus.com
+exclude:larksuite.com
+exclude:tenpayglobal.com
 
 # 隔离 Apple/Microsoft 跨国 CDN，留给 OxiDNS 两轮防污染专列
 exclude:url:https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt

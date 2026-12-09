@@ -141,6 +141,8 @@ def test_cn_isp_patch_recipe_sanity():
     assert ("include", "dat", "alibaba@cn") not in directives
     assert ("exclude", "suffix", "aliyuncs.com") in directives
     assert ("exclude", "suffix", "myqcloud.com") in directives
+    for overseas in ("lazada.com", "alipayplus.com", "larksuite.com", "tenpayglobal.com"):
+        assert ("exclude", "suffix", overseas) in directives
 
 
 def test_cn_brand_rulesets_migrated_to_dat_and_strip_non_cn():
@@ -150,6 +152,9 @@ def test_cn_brand_rulesets_migrated_to_dat_and_strip_non_cn():
     # 7 大厂不再走 SKK, 统一由 geo.py 从 geosite.dat 生成
     for name in CN_BRAND_GEOSITES:
         assert name not in providers.MIHOMO_SKK
+    assert {"aliyuncs.com", "lazada.com", "alipayplus.com"} <= set(CN_BRAND_GEOSITES["geosite-alibaba"][1])
+    assert {"myqcloud.com", "tenpayglobal.com"} <= set(CN_BRAND_GEOSITES["geosite-tencent"][1])
+    assert "larksuite.com" in CN_BRAND_GEOSITES["geosite-bytedance"][1]
 
     source_map = {
         "alibaba": _mk(
@@ -176,3 +181,5 @@ def test_geosite_cn_patch_excludes_cn_additional_list():
     assert ("exclude", "dat", "geolocation-!cn") not in directives
     assert ("exclude", "suffix", "aliyuncs.com") in directives
     assert ("exclude", "suffix", "myqcloud.com") in directives
+    for overseas in ("lazada.com", "alipayplus.com", "larksuite.com", "tenpayglobal.com"):
+        assert ("exclude", "suffix", overseas) in directives

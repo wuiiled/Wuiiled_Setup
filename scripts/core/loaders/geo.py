@@ -107,11 +107,11 @@ TIANLING_GEOIPS = {
 
 # 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-isp 同款逻辑剥离非 CN 与多区域云根域
 CN_BRAND_GEOSITES: Dict[str, Tuple[str, Tuple[str, ...]]] = {
-    "geosite-alibaba": ("alibaba", ("aliyuncs.com",)),
-    "geosite-tencent": ("tencent", ("myqcloud.com",)),
+    "geosite-alibaba": ("alibaba", ("aliyuncs.com", "lazada.com", "alipayplus.com")),
+    "geosite-tencent": ("tencent", ("myqcloud.com", "tenpayglobal.com")),
     "geosite-bilibili": ("bilibili", ()),
     "geosite-xiaomi": ("xiaomi", ()),
-    "geosite-bytedance": ("bytedance", ()),
+    "geosite-bytedance": ("bytedance", ("larksuite.com",)),
     "geosite-baidu": ("baidu", ()),
     "geosite-qihoo360": ("qihoo360", ()),
 }

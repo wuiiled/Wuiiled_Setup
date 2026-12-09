@@ -22,3 +22,7 @@ exclude:dat:bilibili@!cn
 exclude:dat:xiaomi@!cn
 exclude:aliyuncs.com
 exclude:myqcloud.com
+exclude:lazada.com
+exclude:alipayplus.com
+exclude:larksuite.com
+exclude:tenpayglobal.com
