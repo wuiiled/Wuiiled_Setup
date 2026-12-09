@@ -115,13 +115,6 @@ CUSTOM_RULES = {
 }
 
 MIHOMO_SKK = {
-    "geosite-alibaba": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/alibaba.txt",
-    "geosite-tencent": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/tencent.txt",
-    "geosite-bilibili": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/bilibili.txt",
-    "geosite-xiaomi": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/xiaomi.txt",
-    "geosite-bytedance": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/bytedance.txt",
-    "geosite-baidu": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/baidu.txt",
-    "geosite-qihoo360": "https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/qihoo360.txt",
     "geosite-domestic": "https://ruleset.skk.moe/Clash/non_ip/domestic.txt",
     "geosite-download": "https://ruleset.skk.moe/Clash/domainset/download.txt",
     "geosite-microsoft-cdn": "https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt",
@@ -138,6 +131,7 @@ PCDN_URLS = [
 # OxiDNS (smartdns / mosdns-x 分支) 发布白名单, 与线上 config downloads 段一一对应
 OXIDNS_RULESETS = (
     "geosite-cn",
+    "geosite-cn-isp",
     "geosite-ad",
     "geosite-custom-emby",
     "geosite-!cn",

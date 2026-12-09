@@ -1,0 +1,74 @@
+# geosite-cn-isp 声明式配方规则
+# 国内核心大厂 / 三大运营商 / 国内 CDN 纯国内合集（供 OxiDNS 高速分流）
+# 审计说明: alibaba 主分类为国内默认集 (467 条), alibaba@cn 仅含 4 条 alibabacloud.com 子域,
+# 因此必须使用 include:dat:alibaba 配合 exclude:dat:alibaba@!cn, 避免阿里系国内主域全部缺失。
+
+# === 正集：27 个国内核心大厂 / 运营商 / 国内 CDN ===
+# 核心大厂 (15)
+include:dat:alibaba
+include:dat:tencent
+include:dat:bytedance
+include:dat:bilibili
+include:dat:baidu
+include:dat:xiaomi
+include:dat:qihoo360
+include:dat:meituan
+include:dat:jd
+include:dat:pinduoduo
+include:dat:xiaohongshu
+include:dat:netease
+include:dat:sina
+include:dat:kuaishou
+include:dat:iqiyi
+
+# 出行 / 手机 / 直播 / 云与商业 CDN (9)
+include:dat:ctrip
+include:dat:didi
+include:dat:huawei
+include:dat:oppo
+include:dat:vivo
+include:dat:kingsoft
+include:dat:douyu
+include:dat:huya
+include:dat:category-cdn-cn
+
+# 三大运营商 (3)
+include:dat:chinamobile
+include:dat:chinaunicom
+include:dat:chinatelecom
+
+# 高频纯国内手工补缺 (5)
+12306.cn
+12306.com
+ccgslb.com
+ccgslb.net
+doudian.com
+
+# === 负集：剔除所有对应 @!cn + 全局 !cn + 多区域云根域 + 跨国 CDN ===
+exclude:dat:alibaba@!cn
+exclude:dat:tencent@!cn
+exclude:dat:bytedance@!cn
+exclude:dat:bilibili@!cn
+exclude:dat:xiaomi@!cn
+exclude:dat:jd@!cn
+exclude:dat:xiaohongshu@!cn
+exclude:dat:netease@!cn
+exclude:dat:sina@!cn
+exclude:dat:iqiyi@!cn
+exclude:dat:ctrip@!cn
+exclude:dat:didi@!cn
+exclude:dat:huawei@!cn
+exclude:dat:oppo@!cn
+exclude:dat:vivo@!cn
+exclude:dat:chinamobile@!cn
+exclude:dat:chinaunicom@!cn
+exclude:dat:chinatelecom@!cn
+exclude:dat:geolocation-!cn
+
+# 实锤含海外区国外 IP 的多区域公共云根域
+exclude:aliyuncs.com
+exclude:myqcloud.com
+
+# 隔离 Apple/Microsoft 跨国 CDN，留给 OxiDNS 两轮防污染专列
+exclude:url:https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt
+exclude:url:https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt

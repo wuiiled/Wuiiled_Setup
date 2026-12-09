@@ -7,9 +7,11 @@ import os
 from typing import Dict, Tuple
 
 from core import fetcher
+from core.cleaner import absorb_covered_domains
 from core.geoip_source import build_geoip_rulesets
 from core.geosite_source import build_tianling_style_cn, parse_geosite_dat
 from core.models import RuleSet
+from core.patcher import _subtract_ruleset
 
 TIANLING_GEOSITES = {
     "geosite-geolocation-!cn": "geosite-!cn",
@@ -103,6 +105,52 @@ TIANLING_GEOIPS = {
     "geoip-private": "geoip-private",
 }
 
+# 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-isp 同款逻辑剥离非 CN 与多区域云根域
+CN_BRAND_GEOSITES: Dict[str, Tuple[str, Tuple[str, ...]]] = {
+    "geosite-alibaba": ("alibaba", ("aliyuncs.com",)),
+    "geosite-tencent": ("tencent", ("myqcloud.com",)),
+    "geosite-bilibili": ("bilibili", ()),
+    "geosite-xiaomi": ("xiaomi", ()),
+    "geosite-bytedance": ("bytedance", ()),
+    "geosite-baidu": ("baidu", ()),
+    "geosite-qihoo360": ("qihoo360", ()),
+}
+
+
+def build_cn_brand_ruleset(
+    out_name: str,
+    code: str,
+    source_map: Dict[str, RuleSet],
+    extra_excludes: Tuple[str, ...] = (),
+) -> RuleSet:
+    """从 geosite.dat 提取国内大厂分类并剥离 @!cn、geolocation-!cn 与多区域云根域。"""
+    src_rs = source_map.get(code)
+    if src_rs is None:
+        raise RuntimeError(
+            f"geosite.dat 上游分类 '{code}' 不存在, 规则集 {out_name} 将静默缺失, 拒绝继续"
+        )
+    rs = src_rs.copy()
+    rs.name = out_name
+    rs.category = "geosite"
+    rs.description = f"Loyalsoldier dat 国内提纯 ({code})"
+    rs.source_kind = "dat"
+    rs.sources = ["Loyalsoldier/v2ray-rules-dat (剥离 @!cn / geolocation-!cn)"]
+    rs.dat_code = code
+
+    neg_brand = source_map.get(f"{code}@!cn")
+    if neg_brand is not None:
+        _subtract_ruleset(rs, neg_brand)
+    neg_global = source_map.get("geolocation-!cn")
+    if neg_global is not None:
+        _subtract_ruleset(rs, neg_global)
+    if extra_excludes:
+        _subtract_ruleset(
+            rs,
+            RuleSet(name=f"exclude:{code}", category="geosite", domain_suffixes=set(extra_excludes)),
+        )
+    rs.domains, rs.domain_suffixes, _ = absorb_covered_domains(rs.domains, rs.domain_suffixes)
+    return rs
+
 
 def load_geo_rules() -> Tuple[Dict[str, RuleSet], Dict[str, RuleSet]]:
     """Load GeoSite rulesets from geosite.dat and GeoIP rulesets from Country.mmdb."""
@@ -143,6 +191,18 @@ def load_geo_rules() -> Tuple[Dict[str, RuleSet], Dict[str, RuleSet]]:
     recipe_cn.sources = ["天灵配方精编 cn (geolocation-cn + category-*@cn + category-*-cn + .cn)"]
     print(f"  🧬 [天灵配方] geosite-cn                    | 配方合成: {recipe_cn.total_count:,} 条")
     results["geosite-cn"] = recipe_cn
+
+    results["geosite-cn-isp"] = RuleSet(
+        name="geosite-cn-isp",
+        category="geosite",
+        description="国内核心大厂/运营商/国内 CDN 精编合集",
+        source_kind="recipe",
+    )
+
+    for out_name, (code, extra_excludes) in CN_BRAND_GEOSITES.items():
+        rs = build_cn_brand_ruleset(out_name, code, source_map, extra_excludes)
+        print(f"  ✅ [国内大厂 dat] {out_name:<26} | 规则数: {rs.total_count:,}")
+        results[out_name] = rs
 
     mmdb_url = "https://github.com/Loyalsoldier/geoip/releases/latest/download/Country.mmdb"
     print("\n🌐 [源头] 检查/下载 Loyalsoldier Country.mmdb ...")

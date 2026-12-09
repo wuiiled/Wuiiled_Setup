@@ -12,12 +12,19 @@ skipped at runtime and reported in the log (上游已收录), never rewritten on
   regexp:       -> domain_regex
   include:dat:<分类码>      合并 dat 解析出的其他分类 (如 include:dat:category-ai-!cn)
                             属性视图同样可用 (如 include:dat:category-game-platforms-download@cn)
-  exclude:dat:<分类码>      从当前集合差集移除该 dat 分类 (仅支持 dat; 配合 include 实现
+  exclude:dat:<分类码>      从当前集合差集移除该 dat 分类 (配合 include 实现
                             "合并全量再剔除属性子集", 如 platforms-download 剔除 @cn 中国区)
+  exclude:url:<URL>         下载外部列表并从当前集合差集移除
+  exclude:local:<相对路径>  读取本地文件并从当前集合差集移除
+  exclude:<域名>            按后缀层级剔除该域名及其全部子域 (domains 与 domain_suffixes)
+  exclude:full:<域名>       仅从 domains 精确剔除该主机名
   include:url:<URL>         下载外部列表并清洗后合并
   include:local:<相对路径>  合并本地文件 (相对仓库根)
   以 # 开头为注释
 
+执行顺序: 先执行所有普通规则与 include 构建正集，最后统一执行所有 exclude 做集合减法。
+差集语义: 负集中的 domain_suffix e 会从正集的 domains 与 domain_suffixes 中同时移除
+等于 e 或以 .e 结尾的条目；负集中的 domain e 仅精确移除正集 domains 中的 e。
 include 合并的清洗规则 (与 04699e9 版本 gen_cn 语义一致):
   裸域名 -> domain_suffix; '+.'/'.' 前缀 -> domain_suffix;
   'domain-suffix,'/'domain,' -> 原语义 (suffix/domain); 'full:' -> domain;
@@ -30,7 +37,7 @@ include 合并 0 条 / exclude 目标不存在) 会在 apply_patches 的调用�
 import os
 import re
 from typing import Dict, List, Optional, Tuple
-from core.cleaner import clean_mihomo_domain_line
+from core.cleaner import clean_mihomo_domain_line, domain_ancestors
 from core.fetcher import fetch_text_cached, read_local_file
 from core.models import RuleSet
 
@@ -88,9 +95,23 @@ def _parse_patch_line(line: str):
     if not stripped or stripped.startswith("#"):
         return None, None, None
 
-    m = _INCLUDE_RE.match(stripped)
-    if m:
-        return m.group(1), m.group(2), m.group(3)
+    if stripped.startswith(("include:", "exclude:")):
+        directive = re.sub(r"\s+#.*$", "", stripped).strip()
+        m = _INCLUDE_RE.match(directive)
+        if m:
+            return m.group(1), m.group(2), m.group(3)
+        if directive.startswith("exclude:"):
+            body = directive[8:].strip()
+            if not body:
+                return None, None, None
+            if body.lower().startswith("full:"):
+                val = body[5:].strip().rstrip(".").lower()
+                return ("exclude", "domain", val) if val else (None, None, None)
+            if ":" in body:
+                return "exclude", "invalid", body
+            val = body[2:] if body.startswith("+.") else body
+            val = val.lstrip(".").rstrip(".").lower()
+            return ("exclude", "suffix", val) if val else (None, None, None)
 
     if stripped.startswith("full:"):
         return "rule", "domain", stripped[5:]
@@ -158,27 +179,65 @@ def _merge_ruleset(src: RuleSet, dst: RuleSet) -> None:
     dst.domain_regexes |= src.domain_regexes
 
 
-def _resolve_include(kind: str, target: str, dat_map: Optional[Dict[str, RuleSet]]) -> Optional[RuleSet]:
-    """解析 include 指令, 返回待合并的 RuleSet (或 None)。"""
+def _subtract_ruleset(rs: RuleSet, neg: RuleSet) -> int:
+    """从 rs 中差集移除 neg（后缀按层级覆盖 domains 与 domain_suffixes，精确域仅匹配 domains）。"""
+    before = rs.total_count
+    neg_suf = {s.lstrip(".").lower() for s in neg.domain_suffixes if s.lstrip(".")}
+    neg_dom = {d.lower() for d in neg.domains}
+    neg_kw = {k.lower() for k in neg.domain_keywords}
+
+    def _covered_by_suf(val: str) -> bool:
+        if not neg_suf:
+            return False
+        low = val.lstrip(".").lower()
+        return any(anc in neg_suf for anc in domain_ancestors(low))
+
+    if neg_dom or neg_suf:
+        rs.domains = {
+            d for d in rs.domains
+            if d.lower() not in neg_dom and not _covered_by_suf(d)
+        }
+    if neg_suf:
+        rs.domain_suffixes = {
+            s for s in rs.domain_suffixes
+            if not _covered_by_suf(s)
+        }
+    if neg_kw:
+        rs.domain_keywords = {
+            k for k in rs.domain_keywords
+            if k.lower() not in neg_kw
+        }
+    if neg.domain_regexes:
+        rs.domain_regexes -= neg.domain_regexes
+    return before - rs.total_count
+
+
+def _resolve_include(
+    kind: str,
+    target: str,
+    dat_map: Optional[Dict[str, RuleSet]],
+    op: str = "include",
+) -> Optional[RuleSet]:
+    """解析 include/exclude 指令的外部来源, 返回 RuleSet (或 None)。"""
     if kind == "dat":
         if dat_map is None:
-            print(f"    ⚠️ include:dat:{target} 被跳过 (当前上下文无 dat 源)")
+            print(f"    ⚠️ {op}:dat:{target} 被跳过 (当前上下文无 dat 源)")
             return None
         rs = dat_map.get(target.lower())
         if rs is None:
-            print(f"    ⚠️ include:dat:{target} 被跳过 (dat 中不存在该分类)")
+            print(f"    ⚠️ {op}:dat:{target} 被跳过 (dat 中不存在该分类)")
         return rs
     if kind == "url":
         try:
             content = fetch_text_cached(target)
         except RuntimeError as e:
             # 拉取失败且无"上一次完整拉取"缓存: 返回 None 由 -1 守卫聚合报错中止构建
-            print(f"    ❌ include:url 拉取失败: {e}")
+            print(f"    ❌ {op}:url 拉取失败: {e}")
             return None
         if not content:
-            print(f"    ⚠️ include:url 内容为空, 已跳过: {target}")
+            print(f"    ⚠️ {op}:url 内容为空, 已跳过: {target}")
             return None
-        rs = RuleSet(name=f"include:{target}", category="geosite")
+        rs = RuleSet(name=f"{op}:{target}", category="geosite")
         for line in content.splitlines():
             parsed = _clean_list_line(line)
             if parsed:
@@ -187,15 +246,15 @@ def _resolve_include(kind: str, target: str, dat_map: Optional[Dict[str, RuleSet
     if kind == "local":
         content = read_local_file(target)
         if not content:
-            print(f"    ⚠️ include:local 文件不存在或为空, 已跳过: {target}")
+            print(f"    ⚠️ {op}:local 文件不存在或为空, 已跳过: {target}")
             return None
-        rs = RuleSet(name=f"include:{target}", category="geosite")
+        rs = RuleSet(name=f"{op}:{target}", category="geosite")
         for line in content.splitlines():
             parsed = _clean_list_line(line)
             if parsed:
                 _add_to_ruleset(rs, parsed[0], parsed[1])
         return rs
-    print(f"    ⚠️ 未知 include 类型 '{kind}', 已跳过: {target}")
+    print(f"    ⚠️ 未知 {op} 类型 '{kind}', 已跳过: {target}")
     return None
 
 
@@ -212,11 +271,13 @@ def apply_patches(rs: RuleSet, dat_map: Optional[Dict[str, RuleSet]] = None):
     active = 0
     upstream_included = []
     include_stats = []
+    pending_excludes: List[Tuple[str, str]] = []
 
     dom_low = {d.lower() for d in rs.domains}
     suf_low = {s.lstrip(".").lower() for s in rs.domain_suffixes}
     kw_low = {k.lower() for k in rs.domain_keywords}
 
+    # 第一阶段: 统一执行所有普通规则与 include 构建正集
     for kind, a, b, _raw in entries:
         if kind == "rule":
             rtype, value = a, b.strip()
@@ -239,7 +300,7 @@ def apply_patches(rs: RuleSet, dat_map: Optional[Dict[str, RuleSet]] = None):
                 kw_low.add(low_val)
             active += 1
         elif kind == "include":
-            src = _resolve_include(a, b, dat_map)
+            src = _resolve_include(a, b, dat_map, op="include")
             if src is None or src.total_count == 0:
                 include_stats.append((a, b, -1))
                 continue
@@ -250,26 +311,26 @@ def apply_patches(rs: RuleSet, dat_map: Optional[Dict[str, RuleSet]] = None):
             kw_low.update(k.lower() for k in src.domain_keywords)
             include_stats.append((a, b, rs.total_count - before))
         elif kind == "exclude":
-            # 差集移除: 仅支持 dat (url/local 无稳定重解析语义, 误用即失败);
-            # 目标不存在则 -1 由调用方中止构建, 移除 0 条视为合法。
-            if a != "dat":
-                print(f"    ⚠️ exclude:{a}:{b} 不受支持 (差集仅支持 dat), 已计为失败")
-                include_stats.append((f"exclude:{a}", b, -1))
-                continue
-            if dat_map is None:
-                print(f"    ⚠️ exclude:dat:{b} 被跳过 (当前上下文无 dat 源)")
-                include_stats.append(("exclude:dat", b, -1))
-                continue
-            src = dat_map.get(b.lower())
-            if src is None:
-                print(f"    ⚠️ exclude:dat:{b} 被跳过 (dat 中不存在该分类)")
-                include_stats.append(("exclude:dat", b, -1))
-                continue
-            before = rs.total_count
-            rs.domains -= src.domains
-            rs.domain_suffixes -= src.domain_suffixes
-            rs.domain_keywords -= src.domain_keywords
-            rs.domain_regexes -= src.domain_regexes
-            include_stats.append(("exclude:dat", b, before - rs.total_count))
+            pending_excludes.append((a, b))
+
+    # 第二阶段: 统一执行所有 exclude 做集合减法 (目标不存在/拉取失败计 -1 中止构建, 移除 0 条合法)
+    for a, b in pending_excludes:
+        if a == "invalid":
+            print(f"    ⚠️ exclude:{b} 语法不受支持, 已计为失败")
+            include_stats.append(("exclude", b, -1))
+            continue
+        if a == "suffix":
+            neg = RuleSet(name=f"exclude:{b}", category="geosite", domain_suffixes={b})
+            include_stats.append(("exclude", b, _subtract_ruleset(rs, neg)))
+            continue
+        if a == "domain":
+            neg = RuleSet(name=f"exclude:full:{b}", category="geosite", domains={b})
+            include_stats.append(("exclude:full", b, _subtract_ruleset(rs, neg)))
+            continue
+        src = _resolve_include(a, b, dat_map, op="exclude")
+        if src is None or (a in ("url", "local") and src.total_count == 0):
+            include_stats.append((f"exclude:{a}", b, -1))
+            continue
+        include_stats.append((f"exclude:{a}", b, _subtract_ruleset(rs, src)))
 
     return rs, active, upstream_included, include_stats

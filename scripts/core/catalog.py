@@ -48,7 +48,7 @@ CATEGORY_DEFS = [
         "geosite-figma", "geosite-canva", "geosite-zoom", "geosite-netdisk-!cn"
     ]),
     ("china", "🇨🇳 国内直连与核心大厂 (China & Ecosystem)", [
-        "geosite-cn", "geosite-!cn", "geosite-alibaba", "geosite-tencent",
+        "geosite-cn", "geosite-cn-isp", "geosite-!cn", "geosite-alibaba", "geosite-tencent",
         "geosite-bilibili", "geosite-xiaomi", "geosite-bytedance", "geosite-baidu",
         "geosite-qihoo360", "geosite-domestic", "geosite-apple-cn", "geosite-download"
     ]),
@@ -157,6 +157,7 @@ RULE_METADATA: Dict[str, Dict[str, str]] = {
     "geosite-netdisk-!cn": {"desc": "海外网盘与云存储服务 (境外代理分流)"},
 
     "geosite-cn": {"desc": "🇨🇳 中国大陆域名双源合并合集 (精编+自有)"},
+    "geosite-cn-isp": {"desc": "🇨🇳 国内核心大厂/三大运营商/国内 CDN 精编合集 (已剔除海外与跨国 CDN)"},
     "geosite-!cn": {"desc": "🌐 非中国大陆节点域名合集 (境外代理)"},
     "geosite-alibaba": {"desc": "阿里巴巴系服务 (淘宝/天猫/阿里云/钉钉)"},
     "geosite-tencent": {"desc": "腾讯系服务 (微信/QQ/腾讯云/腾讯视频)"},
