@@ -11,7 +11,7 @@ import providers
 # Minimum rule counts for real production builds (protects against upstream silent shrinkage).
 DEFAULT_MIN_COUNTS: Dict[str, int] = {
     "geosite-cn": 1000,
-    "geosite-cn-isp": 1000,
+    "geosite-cn-core": 1000,
     "geosite-!cn": 5000,
     "geosite-ad": 50000,
     "geosite-ad-precise": 50000,

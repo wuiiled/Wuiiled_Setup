@@ -1,4 +1,4 @@
-# geosite-cn-isp 声明式配方规则
+# geosite-cn-core 声明式配方规则
 # 国内核心大厂 / 三大运营商 / 国内 CDN 纯国内合集（供 OxiDNS 高速分流）
 # 审计说明: alibaba 主分类为国内默认集 (467 条), alibaba@cn 仅含 4 条 alibabacloud.com 子域,
 # 因此必须使用 include:dat:alibaba 配合 exclude:dat:alibaba@!cn, 避免阿里系国内主域全部缺失。

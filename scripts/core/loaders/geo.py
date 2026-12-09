@@ -105,7 +105,7 @@ TIANLING_GEOIPS = {
     "geoip-private": "geoip-private",
 }
 
-# 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-isp 同款逻辑剥离非 CN 与多区域云根域
+# 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-core 同款逻辑剥离非 CN 与多区域云根域
 CN_BRAND_GEOSITES: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     "geosite-alibaba": ("alibaba", ("aliyuncs.com", "lazada.com", "alipayplus.com")),
     "geosite-tencent": ("tencent", ("myqcloud.com", "tenpayglobal.com")),
@@ -192,8 +192,8 @@ def load_geo_rules() -> Tuple[Dict[str, RuleSet], Dict[str, RuleSet]]:
     print(f"  🧬 [天灵配方] geosite-cn                    | 配方合成: {recipe_cn.total_count:,} 条")
     results["geosite-cn"] = recipe_cn
 
-    results["geosite-cn-isp"] = RuleSet(
-        name="geosite-cn-isp",
+    results["geosite-cn-core"] = RuleSet(
+        name="geosite-cn-core",
         category="geosite",
         description="国内核心大厂/运营商/国内 CDN 精编合集",
         source_kind="recipe",

@@ -131,7 +131,7 @@ PCDN_URLS = [
 # OxiDNS (smartdns / mosdns-x 分支) 发布白名单, 与线上 config downloads 段一一对应
 OXIDNS_RULESETS = (
     "geosite-cn",
-    "geosite-cn-isp",
+    "geosite-cn-core",
     "geosite-ad",
     "geosite-custom-emby",
     "geosite-!cn",

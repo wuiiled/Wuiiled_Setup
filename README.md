@@ -42,7 +42,7 @@
 <details open>
 <summary><b>1️⃣ 官方权威提纯规则集</b>（原生 Protobuf / MMDB 源头构建，100% 0-Diff 对齐，点击展开）</summary>
 
-GeoSite 规则直接拉取并解析 Loyalsoldier 官方最新 `geosite.dat` 二进制源文件（融合本地热补丁）；`geosite-cn` 以天灵 sing-geosite 配方本地合成精编 cn（`geolocation-cn` + `category-*@cn` + `category-*-cn` + `.cn`）为基座，再经 `rules/patches/geosite-cn.txt` 合并 SKK `domestic`；`geosite-cn-isp` 及七大国内大厂集合直接基于 `geosite.dat` 剥离 `@!cn` / `geolocation-!cn` 及多区域云根域；`geosite-ai` 为自研多源清洗列表 ∪ dat `category-ai-!cn`；GeoIP 系列直接原生解析 `Loyalsoldier/geoip` 最新 `Country.mmdb`（与天灵 `SkipAliasedNetworks` 逐条同构）：
+GeoSite 规则直接拉取并解析 Loyalsoldier 官方最新 `geosite.dat` 二进制源文件（融合本地热补丁）；`geosite-cn` 以天灵 sing-geosite 配方本地合成精编 cn（`geolocation-cn` + `category-*@cn` + `category-*-cn` + `.cn`）为基座，再经 `rules/patches/geosite-cn.txt` 合并 SKK `domestic`；`geosite-cn-core` 及七大国内大厂集合直接基于 `geosite.dat` 剥离 `@!cn` / `geolocation-!cn` 及多区域云根域；`geosite-ai` 为自研多源清洗列表 ∪ dat `category-ai-!cn`；GeoIP 系列直接原生解析 `Loyalsoldier/geoip` 最新 `Country.mmdb`（与天灵 `SkipAliasedNetworks` 逐条同构）：
 
 | 分类 | 包含规则名称 | 核心服务与特点 |
 | :--- | :--- | :--- |
@@ -52,7 +52,7 @@ GeoSite 规则直接拉取并解析 Loyalsoldier 官方最新 `geosite.dat` 二�
 | 🎮 **游戏与联机** | `geosite-steam` · `geosite-epicgames` · `geosite-playstation` · `geosite-xbox` · `geosite-nintendo` · `geosite-ea` · `geosite-ubisoft` · `geosite-rockstar` · `geosite-blizzard` · `geosite-riotgames` · `geosite-mihoyo` · `geosite-hoyoverse` · `geosite-games` · `geosite-games-cn` · `geosite-games-!cn` | Steam/Epic/PSN/Xbox/Switch及各大游戏发行商官方联机服务加速 |
 | 💰 **金融与支付** | `geosite-paypal` · `geosite-stripe` · `geosite-wise` · `geosite-binance` · `geosite-okx` | 全球主流跨国支付、结算网关与顶级加密货币交易所 |
 | 🌐 **基建与办公** | `geosite-cloudflare` · `geosite-fastly` · `geosite-akamai` · `geosite-vercel` · `geosite-netlify` · `geosite-microsoft` · `geosite-microsoft-cdn` · `geosite-onedrive` · `geosite-google` · `geosite-apple-services` · `geosite-apple-cdn` · `geosite-notion` · `geosite-figma` · `geosite-canva` · `geosite-zoom` · `geosite-netdisk-!cn` | 全球顶级 CDN、云基础设施、前端云平台、现代协同办公软件与海外网盘 (Dropbox/MEGA 等) |
-| 🇨🇳 **国内基础路由** | `geosite-cn` · `geosite-cn-isp` · `geosite-alibaba` · `geosite-tencent` · `geosite-bilibili` · `geosite-xiaomi` · `geosite-bytedance` · `geosite-baidu` · `geosite-qihoo360` · `geosite-!cn` · `geosite-gfw` · `geosite-private` · `geosite-httpdns` · `geosite-porn` | 大陆直连 (天灵精编 + SKK domestic)、国内核心大厂/运营商/CDN 精编与七大厂独立集 (均从 dat 剥离非 CN)、境外分流、GFW 列表、私有局域网、防 HTTPDNS 劫持、成人内容过滤 |
+| 🇨🇳 **国内基础路由** | `geosite-cn` · `geosite-cn-core` · `geosite-alibaba` · `geosite-tencent` · `geosite-bilibili` · `geosite-xiaomi` · `geosite-bytedance` · `geosite-baidu` · `geosite-qihoo360` · `geosite-!cn` · `geosite-gfw` · `geosite-private` · `geosite-httpdns` · `geosite-porn` | 大陆直连 (天灵精编 + SKK domestic)、国内核心大厂/运营商/CDN 精编与七大厂独立集 (均从 dat 剥离非 CN)、境外分流、GFW 列表、私有局域网、防 HTTPDNS 劫持、成人内容过滤 |
 | 🌍 **GeoIP 地址集** | `geoip-cn` · `geoip-google` · `geoip-telegram` · `geoip-twitter` · `geoip-facebook` · `geoip-private` | 国内运营商 IPv4/IPv6 网段 (9940+条)、Google官方网段 (8360+条)、各巨头官方数据中心网段 |
 
 </details>

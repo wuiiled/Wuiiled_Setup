@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Patcher exclude 指令 (dat / url / local / 裸域名 / full) 与 geosite-cn-isp 配方单测。"""
+"""Patcher exclude 指令 (dat / url / local / 裸域名 / full) 与 geosite-cn-core 配方单测。"""
 import core.patcher as patcher
 from core.models import RuleSet
 
@@ -131,9 +131,9 @@ def test_exclude_invalid_directive_fails_closed(monkeypatch, tmp_path):
     assert any(k == "exclude" and t == "datt:foo" and n == -1 for k, t, n in stats)
 
 
-def test_cn_isp_patch_recipe_sanity():
-    entries = patcher.load_patch_file("geosite-cn-isp")
-    assert entries, "rules/patches/geosite-cn-isp.txt 缺失或为空"
+def test_cn_core_patch_recipe_sanity():
+    entries = patcher.load_patch_file("geosite-cn-core")
+    assert entries, "rules/patches/geosite-cn-core.txt 缺失或为空"
     directives = {(k, a, b) for k, a, b, _raw in entries}
     # 回归防线: alibaba@cn 仅含 4 条 alibabacloud 子域, 必须使用 alibaba + exclude alibaba@!cn
     assert ("include", "dat", "alibaba") in directives
