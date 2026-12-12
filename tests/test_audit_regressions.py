@@ -84,3 +84,16 @@ def test_parse_ai_rule_line_handles_stream_quantumultx_syntax():
     assert parse_ai_rule_line("HOST-WILDCARD,netflixdnstest*.com,Stream", bare_as_suffix=True) == ("domain_wildcard", "netflixdnstest*.com")
     assert parse_ai_rule_line("USER-AGENT,Netflix*,Stream", bare_as_suffix=True) == ("dropped", "USER-AGENT")
     assert parse_ai_rule_line("IP6-CIDR,2607:fb10::/32,no-resolve", bare_as_suffix=True) == ("ip_cidr", "2607:fb10::/32")
+
+
+def test_diff_tianling_minor_upstream_drift_guard():
+    import diff_tianling
+
+    # 大集合极小发布时间差 (3 / 5600 = 0.05% <= 1% 且 <= 20 条) 允许告警放行
+    up_large = {"ip_cidr": {f"10.{i // 256}.{i % 256}.0/24" for i in range(5600)}}
+    assert diff_tianling._is_minor_upstream_drift(up_large, [("ip_cidr", "missing", ["a", "b", "c"])]) is True
+    # 超过 20 条绝对上限仍必须拦截
+    assert diff_tianling._is_minor_upstream_drift(up_large, [("ip_cidr", "missing", [str(i) for i in range(21)])]) is False
+    # 小集合 (12 条) 缺 1 条 (8.3% > 1%) 必须拦截
+    up_small = {"ip_cidr": {f"10.0.{i}.0/24" for i in range(12)}}
+    assert diff_tianling._is_minor_upstream_drift(up_small, [("ip_cidr", "missing", ["a"])]) is False

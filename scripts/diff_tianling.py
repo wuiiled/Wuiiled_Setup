@@ -87,6 +87,22 @@ def _is_covered_by_patch_suffixes(item: str, patches: set) -> bool:
     return any(anc in patches for anc in domain_ancestors(clean))
 
 
+def _is_minor_upstream_drift(
+    up_fields: dict,
+    missing_diffs: list,
+    max_ratio: float = 0.01,
+    max_count: int = 20,
+) -> bool:
+    """判断缺失差异是否属于上游发布时间差导致的极小漂移 (<=1% 且 <=20 条)。"""
+    if not missing_diffs or max_ratio <= 0 or max_count <= 0:
+        return False
+    for key, _kind, items in missing_diffs:
+        up_total = len(up_fields.get(key, set()))
+        if up_total == 0 or len(items) > max_count or (len(items) / up_total) > max_ratio:
+            return False
+    return True
+
+
 def _compare_group(
     repo: str,
     mapping: dict,
@@ -131,7 +147,18 @@ def _compare_group(
 
         missing_diffs = [d for d in set_diffs if d[1] == "missing"]
         extra_only = [d for d in set_diffs if d[1] != "missing"]
-        if missing_diffs or (extra_only and args.strict_extra):
+        is_minor_drift = (
+            bool(missing_diffs)
+            and not args.strict_extra
+            and _is_minor_upstream_drift(
+                up_fields, missing_diffs, args.max_drift_ratio, args.max_drift_count
+            )
+        )
+        if is_minor_drift:
+            extra_only_pairs.append((local_name, set_diffs))
+            detail = "; ".join(f"{k} {kind} {len(items)} 条 如{items[:3]}" for k, kind, items in set_diffs)
+            print(f"  ⚠️  {local_name:<28} 轻微上游发布漂移 (<=1%, 不拦截): {detail}")
+        elif missing_diffs or (extra_only and args.strict_extra):
             fatal = missing_diffs + extra_only
             diff_pairs.append((local_name, fatal))
             detail = "; ".join(f"{k} {kind} {len(items)} 条 如{items[:3]}" for k, kind, items in fatal)
@@ -152,6 +179,8 @@ def main() -> int:
     parser.add_argument("--fail-on-diff", action="store_true")
     parser.add_argument("--strict-extra", action="store_true")
     parser.add_argument("--no-cache", action="store_true")
+    parser.add_argument("--max-drift-ratio", type=float, default=0.01)
+    parser.add_argument("--max-drift-count", type=int, default=20)
     args = parser.parse_args()
 
     geosite_dir = os.path.join(args.output, "geosite")
