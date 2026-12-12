@@ -222,9 +222,29 @@ def load_pcdn_rules() -> RuleSet:
     feeds = fetcher.fetch_texts_parallel(providers.PCDN_URLS)
     domains: Set[str] = set()
     domain_suffixes: Set[str] = set()
+    domain_keywords: Set[str] = set()
+    domain_regexes: Set[str] = set()
+    domain_wildcards: Set[str] = set()
     for content in feeds.values():
-        for line in content.splitlines():
-            if "skk.moe" in line.lower():
+        for raw in content.splitlines():
+            line = raw.strip()
+            if not line or line.startswith(("#", "!")) or "skk.moe" in line.lower():
+                continue
+            upper = line.upper()
+            if upper.startswith("DOMAIN-KEYWORD,"):
+                kw = line.split(",", 1)[1].strip().lower()
+                if kw:
+                    domain_keywords.add(kw)
+                continue
+            if upper.startswith("DOMAIN-REGEX,"):
+                rx = line.split(",", 1)[1].strip()
+                if rx:
+                    domain_regexes.add(rx)
+                continue
+            if upper.startswith("DOMAIN-WILDCARD,"):
+                wc = line.split(",", 1)[1].strip().lower()
+                if wc:
+                    domain_wildcards.add(wc)
                 continue
             parsed = clean_domain_entry(line)
             if parsed:
@@ -234,13 +254,17 @@ def load_pcdn_rules() -> RuleSet:
                 else:
                     domains.add(value)
 
-    print(f"  ✅ [PCDN]       {'geosite-pcdn':<26} | 规则数: {len(domains) + len(domain_suffixes):,}")
+    total = len(domains) + len(domain_suffixes) + len(domain_keywords) + len(domain_regexes) + len(domain_wildcards)
+    print(f"  ✅ [PCDN]       {'geosite-pcdn':<26} | 规则数: {total:,}")
     return RuleSet(
         name="geosite-pcdn",
         category="geosite",
         description="PCDN 边缘上传业务拦截",
         domains=domains,
         domain_suffixes=domain_suffixes,
+        domain_keywords=domain_keywords,
+        domain_regexes=domain_regexes,
+        domain_wildcards=domain_wildcards,
         source_kind="self",
         sources=["wuiiled/PCDN-mihomo-list", "ruleset.skk.moe (reject-no-drop)"],
     )

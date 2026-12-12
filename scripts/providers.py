@@ -134,6 +134,7 @@ OXIDNS_RULESETS = (
     "geosite-cn",
     "geosite-cn-core",
     "geosite-ad",
+    "geosite-pcdn",
     "geosite-custom-emby",
     "geosite-!cn",
     "geoip-cn",
