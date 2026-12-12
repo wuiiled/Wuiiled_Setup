@@ -218,12 +218,14 @@ def load_gfwip_rules() -> RuleSet:
 
 
 def load_pcdn_rules() -> RuleSet:
-    """Build geosite-pcdn from wuiiled/PCDN-mihomo-list."""
+    """Build geosite-pcdn from wuiiled/PCDN-mihomo-list and SKK reject-no-drop."""
     feeds = fetcher.fetch_texts_parallel(providers.PCDN_URLS)
     domains: Set[str] = set()
     domain_suffixes: Set[str] = set()
     for content in feeds.values():
         for line in content.splitlines():
+            if "skk.moe" in line.lower():
+                continue
             parsed = clean_domain_entry(line)
             if parsed:
                 bucket, value = parsed
@@ -240,7 +242,7 @@ def load_pcdn_rules() -> RuleSet:
         domains=domains,
         domain_suffixes=domain_suffixes,
         source_kind="self",
-        sources=["wuiiled/PCDN-mihomo-list"],
+        sources=["wuiiled/PCDN-mihomo-list", "ruleset.skk.moe (reject-no-drop)"],
     )
 
 

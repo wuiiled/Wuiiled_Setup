@@ -126,6 +126,7 @@ MIHOMO_SKK = {
 
 PCDN_URLS = [
     "https://raw.githubusercontent.com/wuiiled/PCDN-mihomo-list/main/pcdn.list",
+    "https://ruleset.skk.moe/Clash/non_ip/reject-no-drop.txt",
 ]
 
 # OxiDNS (smartdns / mosdns-x 分支) 发布白名单, 与线上 config downloads 段一一对应

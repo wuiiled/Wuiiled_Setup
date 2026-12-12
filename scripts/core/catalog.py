@@ -179,7 +179,7 @@ RULE_METADATA: Dict[str, Dict[str, str]] = {
     "geosite-porn": {"desc": "成人内容与不良网站拦截 (含本地补丁)"},
     "geosite-httpdns": {"desc": "国内 APP 内置 HTTPDNS 解析防劫持"},
     "geosite-private": {"desc": "局域网保留与私有/路由器后台域名"},
-    "geosite-pcdn": {"desc": "PCDN 边缘上传业务拦截过滤", "note": "上游: wuiiled/PCDN-mihomo-list"},
+    "geosite-pcdn": {"desc": "PCDN 边缘上传业务拦截过滤", "note": "上游: wuiiled/PCDN-mihomo-list + skk.moe reject-no-drop"},
 
     "geosite-custom-direct": {"desc": "本地自定义直连域名与服务", "note": "用户本地规则: rules/Custom_Direct_DOMAIN.txt"},
     "geosite-custom-dns": {"desc": "本地自定义 DNS 解析与重定向", "note": "用户本地规则: rules/Custom_DNS_DOMAIN.txt"},
