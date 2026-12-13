@@ -297,6 +297,15 @@ def parse_ai_rule_line(line: str, bare_as_suffix: bool = False) -> Optional[Tupl
         if rtype in ("DOMAIN-WILDCARD", "HOST-WILDCARD"):
             wc = val.strip().lower()
             return ("domain_wildcard", wc) if wc and ("*" in wc or "?" in wc) else None
+        if rtype == "DOMAIN-REGEX":
+            rx = val.strip()
+            if rx:
+                try:
+                    re.compile(rx)
+                    return ("domain_regex", rx)
+                except re.error:
+                    return None
+            return None
         return ("dropped", rtype)
 
     lower = line.lower()
@@ -310,6 +319,13 @@ def parse_ai_rule_line(line: str, bare_as_suffix: bool = False) -> Optional[Tupl
         kw = line[8:].strip().lower()
         return ("domain_keyword", kw) if kw else None
     if lower.startswith("regexp:"):
+        rx = line[7:].strip()
+        if rx:
+            try:
+                re.compile(rx)
+                return ("domain_regex", rx)
+            except re.error:
+                return None
         return None
 
     if line.startswith("||") and "^" in line:
@@ -397,7 +413,7 @@ def compact_regexes(regex_set: Set[str]) -> List[str]:
         step1.add(r)
 
     step2 = set()
-    num_pattern = re.compile(r'^(\^?[a-zA-Z_-]+)(\d*)(\\..*)$')
+    num_pattern = re.compile(r'^(\^?[a-zA-Z_-]+)(\d*)(\\\..*)$')
     groups: Dict[Tuple[str, str], Set[str]] = {}
     for r in step1:
         m = num_pattern.match(r)
@@ -416,7 +432,7 @@ def compact_regexes(regex_set: Set[str]) -> List[str]:
     step3 = set()
     time_bases: Dict[str, Set[str]] = {}
     nip_sslip_bases = set()
-    time_prefix_regex = re.compile(r'^(\^time(?:\d*)?\\..*\\.)([^.]+\$)$')
+    time_prefix_regex = re.compile(r'^(\^time(?:\d*)?\\\..*\.)([^.]+\$)$')
 
     for r in step2:
         m = time_prefix_regex.match(r)

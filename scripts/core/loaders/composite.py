@@ -227,33 +227,22 @@ def load_pcdn_rules() -> RuleSet:
     domain_wildcards: Set[str] = set()
     for content in feeds.values():
         for raw in content.splitlines():
-            line = raw.strip()
-            if not line or line.startswith(("#", "!")) or "skk.moe" in line.lower():
+            parsed = parse_ai_rule_line(raw)
+            if not parsed:
                 continue
-            upper = line.upper()
-            if upper.startswith("DOMAIN-KEYWORD,"):
-                kw = line.split(",", 1)[1].strip().lower()
-                if kw:
-                    domain_keywords.add(kw)
-                continue
-            if upper.startswith("DOMAIN-REGEX,"):
-                rx = line.split(",", 1)[1].strip()
-                if rx:
-                    domain_regexes.add(rx)
-                continue
-            if upper.startswith("DOMAIN-WILDCARD,"):
-                wc = line.split(",", 1)[1].strip().lower()
-                if wc:
-                    domain_wildcards.add(wc)
-                continue
-            parsed = clean_domain_entry(line)
-            if parsed:
-                bucket, value = parsed
-                if bucket == "domain_suffix":
-                    domain_suffixes.add(value)
-                else:
-                    domains.add(value)
+            rtype, val = parsed
+            if rtype == "domain":
+                domains.add(val)
+            elif rtype == "domain_suffix":
+                domain_suffixes.add(val)
+            elif rtype == "domain_keyword":
+                domain_keywords.add(val)
+            elif rtype == "domain_regex":
+                domain_regexes.add(val)
+            elif rtype == "domain_wildcard":
+                domain_wildcards.add(val)
 
+    domains, domain_suffixes, _ = absorb_covered_domains(domains, domain_suffixes)
     total = len(domains) + len(domain_suffixes) + len(domain_keywords) + len(domain_regexes) + len(domain_wildcards)
     print(f"  ✅ [PCDN]       {'geosite-pcdn':<26} | 规则数: {total:,}")
     return RuleSet(

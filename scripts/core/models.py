@@ -30,9 +30,8 @@ class RuleSet:
         ip_cidrs: Optional[Set[str]] = None,
         process_names: Optional[Set[str]] = None,
         domain_wildcards: Optional[Set[str]] = None,
-        raw_srs: Optional[bytes] = None,
         raw_lines: Optional[List[str]] = None,
-        source_kind: str = "",  # dat | recipe | self | skk | custom | geoip-srs
+        source_kind: str = "",  # dat | recipe | self | skk | custom | geoip-mmdb
         sources: Optional[List[str]] = None,
         dat_code: str = "",
         flatten_cidr_host: bool = False,
@@ -54,7 +53,6 @@ class RuleSet:
         self.ip_cidrs: Set[str] = ip_cidrs or set()
         self.process_names: Set[str] = process_names or set()
         self.domain_wildcards: Set[str] = domain_wildcards or set()
-        self.raw_srs: Optional[bytes] = raw_srs
         self.raw_lines: Optional[List[str]] = raw_lines
         # 来源画像: 由各 loader 填写, 经 manifest 驱动 README "说明" 列渲染,
         # 保证介绍永远反映真实构建路径而非手工文案。
@@ -77,7 +75,6 @@ class RuleSet:
             ip_cidrs=set(self.ip_cidrs),
             process_names=set(self.process_names),
             domain_wildcards=set(self.domain_wildcards),
-            raw_srs=self.raw_srs,
             raw_lines=list(self.raw_lines) if self.raw_lines is not None else None,
             source_kind=self.source_kind,
             sources=list(self.sources),

@@ -25,15 +25,6 @@ UA = "Mozilla/5.0 (compatible; WuiiledSetupRuleEngine/2.1)"
 
 _GITHUB_BLOB_RE = re.compile(r"^https?://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.*)$")
 _MAGICRULE_SPA_RE = re.compile(r"^(https?://[^/]+)/#/c/([^/]+)/r/([0-9a-fA-F-]+)")
-_MAGICRULE_FALLBACKS = {
-    "24dbbb36-e5c5-4800-8fde-4af469213846": (
-        "https://magicrule.pages.dev/data/_shared/artifacts/GlobalAI_rules_7591fffa97b1e679.list"
-    ),
-}
-
-_URL_FALLBACKS = {
-    "https://small.oisd.nl": "https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_small.txt",
-}
 
 
 def _is_html_payload(text: str) -> bool:
@@ -58,7 +49,7 @@ def _get_target_urls(url: str) -> List[str]:
         primary = url
 
     urls = [primary]
-    fb = _URL_FALLBACKS.get(primary.rstrip("/"))
+    fb = getattr(providers, "URL_FALLBACKS", {}).get(primary.rstrip("/"))
     if fb and fb not in urls:
         urls.append(fb)
 
@@ -163,7 +154,7 @@ def _resolve_magicrule_candidates(url: str, timeout: int = 15, retries: int = 3)
         except Exception as e:
             print(f"⚠️ MagicRule 动态索引解析异常 ({url}): {e}")
 
-    fallback = _MAGICRULE_FALLBACKS.get(rule_id)
+    fallback = getattr(providers, "MAGICRULE_FALLBACKS", {}).get(rule_id)
     if fallback and fallback not in candidates:
         candidates.append(fallback)
     return candidates

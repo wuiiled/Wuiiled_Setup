@@ -20,7 +20,7 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
         pass
 
 import providers
-from core.cleaner import domain_ancestors, idna_domain as _idna_domain, subtract_whitelist
+from core.cleaner import idna_domain as _idna_domain
 from core.compiler import (  # noqa: F401
     _COMPILE_FAILURES,
     _resolve_cmd,
@@ -42,42 +42,6 @@ def safe_copy(src: str, dst: str) -> None:
     if os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(dst)):
         return
     shutil.copyfile(src, dst)
-
-
-def apply_advanced_whitelist_filter(block_in: str, allow_in: str, final_out: str, exact_in: str = None) -> None:
-    """File-based Mode A whitelist subtraction helper (delegates matching semantics cleanly)."""
-    allow_set = set()
-    allow_exact = set()
-    if os.path.exists(allow_in):
-        with open(allow_in, "r", encoding="utf-8") as f:
-            allow_set = {l.strip().lower().lstrip("+").lstrip(".") for l in f if l.strip() and not l.strip().startswith("#")}
-    if exact_in and os.path.exists(exact_in):
-        with open(exact_in, "r", encoding="utf-8") as f:
-            allow_exact = {l.strip().lower().lstrip("+").lstrip(".") for l in f if l.strip() and not l.strip().startswith("#")}
-
-    allow_parents = set()
-    for a in allow_set:
-        parts = a.split(".")
-        for i in range(1, len(parts)):
-            allow_parents.add(".".join(parts[i:]))
-
-    final_lines = []
-    if os.path.exists(block_in):
-        with open(block_in, "r", encoding="utf-8") as f:
-            for line in f:
-                original = line.strip()
-                if not original or original.startswith("#"):
-                    continue
-                pure = original.lower().lstrip("+").lstrip(".")
-                if pure in allow_exact:
-                    continue
-                if pure in allow_parents or any(anc in allow_set for anc in domain_ancestors(pure)):
-                    continue
-                final_lines.append(original)
-
-    with open(final_out, "w", encoding="utf-8") as f:
-        if final_lines:
-            f.write("\n".join(final_lines) + "\n")
 
 
 def render_adguard_lines(rules: Dict[str, RuleSet]) -> List[str]:

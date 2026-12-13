@@ -20,9 +20,4 @@ exclude:dat:tencent@!cn
 exclude:dat:bytedance@!cn
 exclude:dat:bilibili@!cn
 exclude:dat:xiaomi@!cn
-exclude:aliyuncs.com
-exclude:myqcloud.com
-exclude:lazada.com
-exclude:alipayplus.com
-exclude:larksuite.com
-exclude:tenpayglobal.com
+exclude:local:rules/addons/cn-overseas-exclude.txt

@@ -97,3 +97,19 @@ def test_diff_tianling_minor_upstream_drift_guard():
     # 小集合 (12 条) 缺 1 条 (8.3% > 1%) 必须拦截
     up_small = {"ip_cidr": {f"10.0.{i}.0/24" for i in range(12)}}
     assert diff_tianling._is_minor_upstream_drift(up_small, [("ip_cidr", "missing", ["a"])]) is False
+
+
+def test_parse_ai_rule_line_domain_regex_and_validation():
+    assert parse_ai_rule_line(r"DOMAIN-REGEX,.*pcdn.*biliapi\.net$") == ("domain_regex", r".*pcdn.*biliapi\.net$")
+    assert parse_ai_rule_line(r"regexp:^p2p\..*\.qq\.com$") == ("domain_regex", r"^p2p\..*\.qq\.com$")
+    # 非法正则必须丢弃, 防止破坏 sing-box compile
+    assert parse_ai_rule_line("DOMAIN-REGEX,[unclosed") is None
+    assert parse_ai_rule_line("regexp:(unclosed") is None
+
+
+def test_compact_regexes_dot_escape_strict():
+    from core.cleaner import compact_regexes
+
+    # `\\\.` 仅匹配字面量转义点, 不得将 `\w` 误当成点而合并
+    res = compact_regexes({r"^ntp1\wfoo$", r"^ntp2\wfoo$"})
+    assert res == [r"^ntp1\wfoo$", r"^ntp2\wfoo$"]

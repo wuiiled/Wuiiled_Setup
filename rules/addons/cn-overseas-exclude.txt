@@ -1,0 +1,8 @@
+# 国内大厂集合 (geosite-cn / geosite-cn-core / 七大厂独立集) 共享海外剔除清单
+# 实锤含海外区国外 IP 的多区域公共云根域及上游 geosite.dat 漏标 @!cn 的海外业务域
+aliyuncs.com
+myqcloud.com
+lazada.com
+alipayplus.com
+larksuite.com
+tenpayglobal.com

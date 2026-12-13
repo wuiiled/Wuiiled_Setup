@@ -139,33 +139,32 @@ def test_cn_core_patch_recipe_sanity():
     assert ("include", "dat", "alibaba") in directives
     assert ("exclude", "dat", "alibaba@!cn") in directives
     assert ("include", "dat", "alibaba@cn") not in directives
-    assert ("exclude", "suffix", "aliyuncs.com") in directives
-    assert ("exclude", "suffix", "myqcloud.com") in directives
-    for overseas in ("lazada.com", "alipayplus.com", "larksuite.com", "tenpayglobal.com"):
-        assert ("exclude", "suffix", overseas) in directives
+    assert ("exclude", "local", "rules/addons/cn-overseas-exclude.txt") in directives
+
+    shared = patcher._resolve_include("local", "rules/addons/cn-overseas-exclude.txt", None, op="exclude")
+    assert shared is not None
+    assert {"aliyuncs.com", "myqcloud.com", "lazada.com", "alipayplus.com", "larksuite.com", "tenpayglobal.com"} <= shared.domain_suffixes
 
 
 def test_cn_brand_rulesets_migrated_to_dat_and_strip_non_cn():
     import providers
-    from core.loaders.geo import CN_BRAND_GEOSITES, build_cn_brand_ruleset
+    from core.loaders.geo import CN_BRAND_GEOSITES, CN_OVERSEAS_EXCLUDE_PATH, build_cn_brand_ruleset
 
     # 7 大厂不再走 SKK, 统一由 geo.py 从 geosite.dat 生成
     for name in CN_BRAND_GEOSITES:
         assert name not in providers.MIHOMO_SKK
-    assert {"aliyuncs.com", "lazada.com", "alipayplus.com"} <= set(CN_BRAND_GEOSITES["geosite-alibaba"][1])
-    assert {"myqcloud.com", "tenpayglobal.com"} <= set(CN_BRAND_GEOSITES["geosite-tencent"][1])
-    assert "larksuite.com" in CN_BRAND_GEOSITES["geosite-bytedance"][1]
 
+    shared_exclude = patcher._resolve_include("local", CN_OVERSEAS_EXCLUDE_PATH, None, op="exclude")
     source_map = {
         "alibaba": _mk(
             "alibaba",
             domains={"api.alibabacloud.com"},
-            suffixes={"taobao.com", "sub.taobao.com", "aliyuncs.com", "cn-hz.aliyuncs.com", "alibabacloud.com"},
+            suffixes={"taobao.com", "sub.taobao.com", "aliyuncs.com", "cn-hz.aliyuncs.com", "lazada.com", "alibabacloud.com"},
         ),
         "alibaba@!cn": _mk("alibaba@!cn", suffixes={"alibabacloud.com"}),
         "geolocation-!cn": _mk("geolocation-!cn", suffixes={"alibabacloud.com"}),
     }
-    rs = build_cn_brand_ruleset("geosite-alibaba", "alibaba", source_map, extra_excludes=("aliyuncs.com",))
+    rs = build_cn_brand_ruleset("geosite-alibaba", "alibaba", source_map, shared_exclude=shared_exclude)
     assert rs.domain_suffixes == {"taobao.com"}
     assert rs.domains == set()
 
@@ -179,7 +178,4 @@ def test_geosite_cn_patch_excludes_cn_additional_list():
     for code in ("alibaba@!cn", "tencent@!cn", "bytedance@!cn", "bilibili@!cn", "xiaomi@!cn"):
         assert ("exclude", "dat", code) in directives
     assert ("exclude", "dat", "geolocation-!cn") not in directives
-    assert ("exclude", "suffix", "aliyuncs.com") in directives
-    assert ("exclude", "suffix", "myqcloud.com") in directives
-    for overseas in ("lazada.com", "alipayplus.com", "larksuite.com", "tenpayglobal.com"):
-        assert ("exclude", "suffix", overseas) in directives
+    assert ("exclude", "local", "rules/addons/cn-overseas-exclude.txt") in directives

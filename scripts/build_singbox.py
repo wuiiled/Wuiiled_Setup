@@ -10,7 +10,6 @@ from typing import Dict, List, Optional, Set
 
 import utils
 from core.models import RuleSet
-from core.patcher import get_active_patch_count, has_patch_includes
 
 ADGUARD_SOURCE_SETS = {"geosite-ad"}
 _SKIPPED_STANDALONE = {
@@ -118,7 +117,7 @@ def build_singbox_rules(rules: Dict[str, RuleSet], output_dir: str = "output/sin
     for name, rs in local_rules.items():
         if name in _SKIPPED_STANDALONE:
             continue
-        if rs.total_count == 0 and not rs.raw_srs:
+        if rs.total_count == 0:
             print(f"  ⚠️ [Sing-box] {name:<26} | 空集合, 跳过导出 (避免 rules:[{{}}] 全匹配语义)")
             continue
 
@@ -130,24 +129,15 @@ def build_singbox_rules(rules: Dict[str, RuleSet], output_dir: str = "output/sin
             _build_adguard_srs(rules, name, sub_dir, has_sb)
             continue
 
-        if rs.raw_srs and get_active_patch_count(name) == 0 and not has_patch_includes(name):
-            with open(srs_path, "wb") as f:
-                f.write(rs.raw_srs)
-            if has_sb:
-                try:
-                    utils.decompile_srs(srs_path, json_path)
-                except Exception as e:
-                    print(f"⚠️ 反编译 {name}.srs 失败: {e}")
-        else:
-            json_dict = rs.to_singbox_dict(version=5)
-            with open(json_path, "w", encoding="utf-8") as jf:
-                json.dump(json_dict, jf, indent=2, ensure_ascii=False)
+        json_dict = rs.to_singbox_dict(version=5)
+        with open(json_path, "w", encoding="utf-8") as jf:
+            json.dump(json_dict, jf, indent=2, ensure_ascii=False)
 
-            if has_sb:
-                utils.compile_ruleset(
-                    ["sing-box", "rule-set", "compile", json_path, "-o", srs_path],
-                    f"{name}.srs",
-                )
+        if has_sb:
+            utils.compile_ruleset(
+                ["sing-box", "rule-set", "compile", json_path, "-o", srs_path],
+                f"{name}.srs",
+            )
 
     print("✅ [Sing-box] 全部规则集构建完成！")
 

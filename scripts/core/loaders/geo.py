@@ -11,7 +11,7 @@ from core.cleaner import absorb_covered_domains
 from core.geoip_source import build_geoip_rulesets
 from core.geosite_source import build_tianling_style_cn, parse_geosite_dat
 from core.models import RuleSet
-from core.patcher import _subtract_ruleset
+from core.patcher import _resolve_include, _subtract_ruleset
 
 TIANLING_GEOSITES = {
     "geosite-geolocation-!cn": "geosite-!cn",
@@ -105,15 +105,17 @@ TIANLING_GEOIPS = {
     "geoip-private": "geoip-private",
 }
 
-# 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-core 同款逻辑剥离非 CN 与多区域云根域
-CN_BRAND_GEOSITES: Dict[str, Tuple[str, Tuple[str, ...]]] = {
-    "geosite-alibaba": ("alibaba", ("aliyuncs.com", "lazada.com", "alipayplus.com")),
-    "geosite-tencent": ("tencent", ("myqcloud.com", "tenpayglobal.com")),
-    "geosite-bilibili": ("bilibili", ()),
-    "geosite-xiaomi": ("xiaomi", ()),
-    "geosite-bytedance": ("bytedance", ("larksuite.com",)),
-    "geosite-baidu": ("baidu", ()),
-    "geosite-qihoo360": ("qihoo360", ()),
+CN_OVERSEAS_EXCLUDE_PATH = "rules/addons/cn-overseas-exclude.txt"
+
+# 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-core 同款逻辑剥离非 CN 与共享海外剔除清单
+CN_BRAND_GEOSITES: Dict[str, str] = {
+    "geosite-alibaba": "alibaba",
+    "geosite-tencent": "tencent",
+    "geosite-bilibili": "bilibili",
+    "geosite-xiaomi": "xiaomi",
+    "geosite-bytedance": "bytedance",
+    "geosite-baidu": "baidu",
+    "geosite-qihoo360": "qihoo360",
 }
 
 
@@ -121,9 +123,9 @@ def build_cn_brand_ruleset(
     out_name: str,
     code: str,
     source_map: Dict[str, RuleSet],
-    extra_excludes: Tuple[str, ...] = (),
+    shared_exclude: RuleSet = None,
 ) -> RuleSet:
-    """从 geosite.dat 提取国内大厂分类并剥离 @!cn、geolocation-!cn 与多区域云根域。"""
+    """从 geosite.dat 提取国内大厂分类并剥离 @!cn、geolocation-!cn 与共享海外剔除清单。"""
     src_rs = source_map.get(code)
     if src_rs is None:
         raise RuntimeError(
@@ -143,11 +145,8 @@ def build_cn_brand_ruleset(
     neg_global = source_map.get("geolocation-!cn")
     if neg_global is not None:
         _subtract_ruleset(rs, neg_global)
-    if extra_excludes:
-        _subtract_ruleset(
-            rs,
-            RuleSet(name=f"exclude:{code}", category="geosite", domain_suffixes=set(extra_excludes)),
-        )
+    if shared_exclude is not None:
+        _subtract_ruleset(rs, shared_exclude)
     rs.domains, rs.domain_suffixes, _ = absorb_covered_domains(rs.domains, rs.domain_suffixes)
     return rs
 
@@ -199,8 +198,9 @@ def load_geo_rules() -> Tuple[Dict[str, RuleSet], Dict[str, RuleSet]]:
         source_kind="recipe",
     )
 
-    for out_name, (code, extra_excludes) in CN_BRAND_GEOSITES.items():
-        rs = build_cn_brand_ruleset(out_name, code, source_map, extra_excludes)
+    shared_cn_exclude = _resolve_include("local", CN_OVERSEAS_EXCLUDE_PATH, None, op="exclude")
+    for out_name, code in CN_BRAND_GEOSITES.items():
+        rs = build_cn_brand_ruleset(out_name, code, source_map, shared_exclude=shared_cn_exclude)
         print(f"  ✅ [国内大厂 dat] {out_name:<26} | 规则数: {rs.total_count:,}")
         results[out_name] = rs
 

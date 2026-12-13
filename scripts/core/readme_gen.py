@@ -34,12 +34,6 @@ def _match_marker_sets(marker: str, dom_set: Set[str], suf_set: Set[str]) -> boo
     return m in dom_set or any(anc in suf_set for anc in domain_ancestors(m))
 
 
-def marker_in_ruleset(marker: str, rs) -> bool:
-    dom_set = {d.lower() for d in rs.domains}
-    suf_set = {s.lstrip(".").lower() for s in rs.domain_suffixes if s.lstrip(".")}
-    return _match_marker_sets(marker, dom_set, suf_set)
-
-
 def compute_markers(rs) -> List[str]:
     if getattr(rs, "category", "") == "geoip":
         return []

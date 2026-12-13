@@ -155,29 +155,20 @@ def load_reject_drop_rules(allow_suffix: Set[str], allow_exact: Set[str]) -> Rul
             if cleaned and cleaned != "+.":
                 rd_lines.add(cleaned)
 
-    domains: Set[str] = set()
-    domain_suffixes: Set[str] = set()
-    raw_rd_lines = []
-
-    allow_parents: Set[str] = set()
-    for a in allow_suffix:
-        parts = a.split(".")
-        for i in range(1, len(parts)):
-            allow_parents.add(".".join(parts[i:]))
-    from core.cleaner import domain_ancestors
-
-    for raw in sorted(rd_lines):
+    raw_domains: Set[str] = set()
+    raw_suffixes: Set[str] = set()
+    for raw in rd_lines:
         parsed = clean_domain_entry(raw)
         if not parsed:
             continue
         bucket, value = parsed
-        if value in allow_exact or value in allow_parents or any(anc in allow_suffix for anc in domain_ancestors(value)):
-            continue
-        raw_rd_lines.append(value if bucket == "domain" else "+." + value)
         if bucket == "domain_suffix":
-            domain_suffixes.add(value)
+            raw_suffixes.add(value)
         else:
-            domains.add(value)
+            raw_domains.add(value)
+
+    domains = subtract_whitelist(raw_domains, allow_suffix, allow_exact)
+    domain_suffixes = subtract_whitelist(raw_suffixes, allow_suffix, allow_exact)
 
     print(f"  ✅ [Reject-Drop]{'geosite-reject-drop':<26} | 规则数: {len(domains) + len(domain_suffixes):,}")
     return RuleSet(
@@ -186,7 +177,6 @@ def load_reject_drop_rules(allow_suffix: Set[str], allow_exact: Set[str]) -> Rul
         description="高危/垃圾流量直接丢弃规则",
         domains=domains,
         domain_suffixes=domain_suffixes,
-        raw_lines=raw_rd_lines,
         source_kind="self",
         sources=["ruleset.skk.moe", "本地 Custom_Reject-drop"],
     )
