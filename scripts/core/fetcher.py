@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Robust network fetcher with concurrency, retries, SSL verification,
-local repo file loader, MagicRule two-hop SPA & GitHub blob URL resolver,
-and ASN-to-CIDR converter.
+local repo file loader, GitHub blob URL resolver, and ASN-to-CIDR converter.
 """
 
 import ipaddress
@@ -33,19 +32,12 @@ _HEADERS = {
 }
 
 _GITHUB_BLOB_RE = re.compile(r"^https?://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.*)$")
-_MAGICRULE_SPA_RE = re.compile(r"^(https?://[^/]+)/#/c/([^/]+)/r/([0-9a-fA-F-]+)")
 
 
 def _is_html_payload(text: str) -> bool:
     """Detect Cloudflare Pages / SPA HTML fallback responses (200 OK with index.html)."""
     head = text.lstrip()[:256].lower()
     return head.startswith(("<!doctype html", "<html", "<head", "<meta", "<script"))
-
-
-def _join_base_url(base_url: str, path_or_url: str) -> str:
-    if path_or_url.startswith(("http://", "https://")):
-        return path_or_url
-    return f"{base_url.rstrip('/')}/{path_or_url.lstrip('/')}"
 
 
 def _get_target_urls(url: str) -> List[str]:
@@ -125,97 +117,8 @@ def _fetch_raw_text(url: str, timeout: int = 15, retries: int = 3) -> str:
     return ""
 
 
-def _extract_artifact_url_from_obj(obj: dict, base_url: str) -> Optional[str]:
-    artifacts = obj.get("artifacts")
-    if isinstance(artifacts, list):
-        by_key = {}
-        for entry in artifacts:
-            if isinstance(entry, dict):
-                k = str(entry.get("key") or entry.get("name") or entry.get("type") or "").lower()
-                u = entry.get("url") or entry.get("path") or ""
-                if k and u:
-                    by_key[k] = u
-        for pref in ("rules", "rule-set", "rule_set", "domain-set", "domain_set"):
-            if pref in by_key:
-                return _join_base_url(base_url, by_key[pref])
-        for entry in artifacts:
-            if isinstance(entry, dict) and (entry.get("url") or entry.get("path")):
-                return _join_base_url(base_url, entry.get("url") or entry.get("path"))
-    elif isinstance(artifacts, dict):
-        for pref in ("rules", "rule_set", "rule-set", "domain_set", "domain-set"):
-            if artifacts.get(pref):
-                return _join_base_url(base_url, artifacts[pref])
-    for field in ("url", "rules_url"):
-        if obj.get(field):
-            return _join_base_url(base_url, obj[field])
-    return None
-
-
-def _find_magicrule_entry(data, rule_id: str) -> Optional[dict]:
-    items = []
-    if isinstance(data, list):
-        items = data
-    elif isinstance(data, dict):
-        if data.get("id") == rule_id:
-            return data
-        if rule_id in data and isinstance(data[rule_id], dict):
-            return data[rule_id]
-        for v in data.values():
-            if isinstance(v, list):
-                items.extend(v)
-    for item in items:
-        if isinstance(item, dict) and item.get("id") == rule_id:
-            return item
-    return None
-
-
-def _resolve_magicrule_candidates(url: str, timeout: int = 15, retries: int = 3) -> List[str]:
-    """Two-hop dynamic resolver for MagicRule SPA URLs (`#/c/<Client>/r/<UUID>`)."""
-    m = _MAGICRULE_SPA_RE.match(url)
-    if not m:
-        return [url]
-    base_url, client, rule_id = m.groups()
-    candidates: List[str] = []
-
-    index_url = f"{base_url}/data/index/{client}.json"
-    raw_index = _fetch_raw_text(index_url, timeout=timeout, retries=retries)
-    if raw_index:
-        try:
-            index_data = json.loads(raw_index)
-            entry = _find_magicrule_entry(index_data, rule_id)
-            if entry:
-                direct_art = _extract_artifact_url_from_obj(entry, base_url)
-                if direct_art:
-                    candidates.append(direct_art)
-                manifest_ref = entry.get("manifest") or entry.get("manifest_url") or entry.get("manifestUrl")
-                if manifest_ref:
-                    manifest_url = _join_base_url(base_url, manifest_ref)
-                    raw_manifest = _fetch_raw_text(manifest_url, timeout=timeout, retries=retries)
-                    if raw_manifest:
-                        manifest_data = json.loads(raw_manifest)
-                        if isinstance(manifest_data, dict):
-                            art_url = _extract_artifact_url_from_obj(manifest_data, base_url)
-                            if art_url and art_url not in candidates:
-                                candidates.append(art_url)
-        except Exception as e:
-            print(f"⚠️ MagicRule 动态索引解析异常 ({url}): {e}")
-
-    fallback = getattr(providers, "MAGICRULE_FALLBACKS", {}).get(rule_id)
-    if fallback and fallback not in candidates:
-        candidates.append(fallback)
-    return candidates
-
-
 def fetch_text_url(url: str, timeout: int = 15, retries: int = 3) -> str:
-    """Fetch text content from a remote URL with SPA resolution, retries, and fallback."""
-    if _MAGICRULE_SPA_RE.match(url):
-        for cand in _resolve_magicrule_candidates(url, timeout=timeout, retries=retries):
-            content = _fetch_raw_text(cand, timeout=timeout, retries=retries)
-            if content.strip():
-                return content
-        print(f"⚠️ 下载失败 (MagicRule 动态索引与回退源均失败): {url}")
-        return ""
-
+    """Fetch text content from a remote URL with retries, curl fallback, and mirror fallback."""
     content = _fetch_raw_text(url, timeout=timeout, retries=retries)
     if not content:
         print(f"⚠️ 下载失败 (所有候选源均失败): {url}")

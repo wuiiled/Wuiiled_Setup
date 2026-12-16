@@ -57,8 +57,8 @@ AI_URLS = [
     "https://ruleset.skk.moe/List/non_ip/ai.conf",
     # DustinWin AI 规则
     "https://github.com/DustinWin/ruleset_geodata/raw/mihomo-ruleset/ai.list",
-    # MagicRule GlobalAI (直链产物，避免每次先拉 475KB Surge.json 触发限频)
-    "https://magicrule.pages.dev/data/_shared/artifacts/GlobalAI_rules_7591fffa97b1e679.list",
+    # VPSDance/ai-proxy-rules Global AI (每日自动更新, 含进程名/ASN/CIDR, 原生 GitHub 托管)
+    "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml",
     # dler-io AI Suite (Clash Provider)
     "https://github.com/dler-io/Rules/blob/main/Clash/Provider/AI%20Suite.yaml",
 ]
@@ -68,15 +68,9 @@ AI_IGNORED_ASNS: set = set()
 # 任意源拉取失败时回退"上一次完整拉取"缓存的最大有效天数
 SOURCE_CACHE_MAX_AGE_DAYS: int = 14
 
-# 上游直链镜像回退与 MagicRule SPA 产物回退 (与通用 fetcher.py 解耦)
+# 上游直链镜像回退 (与通用 fetcher.py 解耦)
 URL_FALLBACKS = {
     "https://small.oisd.nl": "https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_small.txt",
-}
-
-MAGICRULE_FALLBACKS = {
-    "24dbbb36-e5c5-4800-8fde-4af469213846": (
-        "https://magicrule.pages.dev/data/_shared/artifacts/GlobalAI_rules_7591fffa97b1e679.list"
-    ),
 }
 
 # ASN 第三级回退: 本仓库 mihomo 分支已发布的 geoip-ai.txt

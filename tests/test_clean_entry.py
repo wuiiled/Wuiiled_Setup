@@ -93,7 +93,7 @@ class AISourceTripwireTest(unittest.TestCase):
         ai_urls = [
             ("ai_meta", "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list"),
             ("ai_dustin", "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/ai.list"),
-            ("ai_magic", "https://magicrule.pages.dev/data/_shared/artifacts/GlobalAI_rules_7591fffa97b1e679.list"),
+            ("ai_vpsdance", "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml"),
         ]
         compared = 0
         for name, url in ai_urls:

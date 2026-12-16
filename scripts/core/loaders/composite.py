@@ -29,6 +29,7 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
     domains: Set[str] = set()
     domain_suffixes: Set[str] = set()
     domain_keywords: Set[str] = set()
+    domain_regexes: Set[str] = set()
     process_names: Set[str] = set()
     domain_wildcards: Set[str] = set()
     ip_cidrs: Set[str] = set()
@@ -48,6 +49,8 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
                 domain_suffixes.add(val)
             elif rtype == "domain_keyword":
                 domain_keywords.add(val)
+            elif rtype == "domain_regex":
+                domain_regexes.add(val)
             elif rtype == "process_name":
                 process_names.add(val)
             elif rtype == "domain_wildcard":
@@ -104,6 +107,7 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
         domains=domains,
         domain_suffixes=domain_suffixes,
         domain_keywords=domain_keywords,
+        domain_regexes=domain_regexes,
         process_names=process_names,
         domain_wildcards=domain_wildcards,
         source_kind="self",
@@ -111,7 +115,7 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
             "MetaCubeX/meta-rules-dat",
             "ruleset.skk.moe",
             "DustinWin/ruleset_geodata",
-            "MagicRule",
+            "VPSDance/ai-proxy-rules",
             "dler-io/Rules",
         ],
     )
@@ -121,7 +125,7 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
         description="全球主流 AI 服务 IP 与 ASN 网段合集",
         ip_cidrs=ip_cidrs,
         source_kind="self",
-        sources=["MagicRule", "dler-io/Rules"],
+        sources=["VPSDance/ai-proxy-rules", "dler-io/Rules"],
     )
     print(f"  ✅ [原创 AI]    {'geosite-ai':<26} | 规则数: {geosite_rs.total_count:,}")
     print(f"  ✅ [原创 AI]    {'geoip-ai':<26} | 规则数: {geoip_rs.total_count:,}")
