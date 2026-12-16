@@ -57,8 +57,8 @@ AI_URLS = [
     "https://ruleset.skk.moe/List/non_ip/ai.conf",
     # DustinWin AI 规则
     "https://github.com/DustinWin/ruleset_geodata/raw/mihomo-ruleset/ai.list",
-    # MagicRule GlobalAI (blackmatrix7/ios_rule_script 继承仓, Surge 规则集)
-    "https://magicrule.pages.dev/#/c/Surge/r/24dbbb36-e5c5-4800-8fde-4af469213846",
+    # MagicRule GlobalAI (直链产物，避免每次先拉 475KB Surge.json 触发限频)
+    "https://magicrule.pages.dev/data/_shared/artifacts/GlobalAI_rules_7591fffa97b1e679.list",
     # dler-io AI Suite (Clash Provider)
     "https://github.com/dler-io/Rules/blob/main/Clash/Provider/AI%20Suite.yaml",
 ]

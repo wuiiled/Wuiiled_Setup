@@ -9,7 +9,9 @@ import ipaddress
 import json
 import os
 import re
+import shutil
 import ssl
+import subprocess
 import time
 import hashlib
 import threading
@@ -21,7 +23,14 @@ import providers
 from core.cleaner import collapse_cidrs
 
 _SSL_CONTEXT = ssl.create_default_context()
-UA = "Mozilla/5.0 (compatible; WuiiledSetupRuleEngine/2.1)"
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+_HEADERS = {
+    "User-Agent": UA,
+    "Accept": "text/plain, application/json, */*;q=0.8",
+}
 
 _GITHUB_BLOB_RE = re.compile(r"^https?://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.*)$")
 _MAGICRULE_SPA_RE = re.compile(r"^(https?://[^/]+)/#/c/([^/]+)/r/([0-9a-fA-F-]+)")
@@ -62,20 +71,57 @@ def _get_target_urls(url: str) -> List[str]:
     return urls
 
 
+def _fetch_via_curl(target: str, timeout: int = 15) -> Tuple[str, str]:
+    """Fallback to system curl (HTTP/2 + OpenSSL) when urllib hits Cloudflare/TLS blocks."""
+    curl_bin = shutil.which("curl")
+    if not curl_bin:
+        return "", "curl unavailable"
+    try:
+        res = subprocess.run(
+            [
+                curl_bin, "-fsSL",
+                "--max-time", str(timeout),
+                "-A", UA,
+                "-H", f"Accept: {_HEADERS['Accept']}",
+                target,
+            ],
+            capture_output=True, text=True, encoding="utf-8", errors="ignore",
+            timeout=timeout + 5,
+        )
+        if res.returncode != 0:
+            err = (res.stderr or "").strip().splitlines()
+            return "", f"curl rc={res.returncode}: {err[-1] if err else 'unknown'}"
+        if _is_html_payload(res.stdout):
+            return "", "curl got HTML payload"
+        return res.stdout, ""
+    except Exception as e:
+        return "", f"curl error: {e}"
+
+
 def _fetch_raw_text(url: str, timeout: int = 15, retries: int = 3) -> str:
-    """Low-level text fetcher with retries, fallback URLs, and SPA HTML fallback rejection."""
+    """Low-level text fetcher with retries, fallback URLs, curl HTTP/2 fallback, and HTML rejection."""
+    last_err = ""
     for target in _get_target_urls(url):
-        req = urllib.request.Request(target, headers={"User-Agent": UA})
+        req = urllib.request.Request(target, headers=_HEADERS)
         for attempt in range(retries):
             try:
                 with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CONTEXT) as resp:
                     text = resp.read().decode("utf-8", errors="ignore")
                 if _is_html_payload(text):
+                    last_err = "HTML challenge/SPA payload"
                     break
                 return text
-            except Exception:
+            except Exception as e:
+                last_err = str(e)
                 if attempt < retries - 1:
                     time.sleep(0.5 * (attempt + 1))
+        text, curl_err = _fetch_via_curl(target, timeout=timeout)
+        if text:
+            return text
+        if curl_err:
+            last_err = f"{last_err} | {curl_err}" if last_err else curl_err
+    if last_err:
+        print(f"⚠️ 拉取异常 ({url}): {last_err}")
     return ""
 
 
