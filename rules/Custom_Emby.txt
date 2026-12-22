@@ -2,7 +2,7 @@
 +.28.al
 +.startspoint.com
 +.rjf37.com
-+.b-cdn.net
+# +.b-cdn.net  # BunnyCDN 公共根域，过宽，请按需改为具体 Emby 子域
 +.oceancloud.asia
 +.mjji.de
 +.mebimmer.de
@@ -12,7 +12,7 @@
 +.tv.iill.top
 +.vincent253.us.ci
 +.111660.xyz
-+.qzz.io
+# +.qzz.io  # 公共二级域名托管根域，过宽，请按需改为具体 Emby 子域
 +.111848.xyz
 +.帝acg.xyz
 +.inemby.us.ci

@@ -93,7 +93,7 @@ def load_all_rules() -> Dict[str, RuleSet]:
 
     print("\n🚀 [2/5] 构建原创复合提纯规则 (Ad / AI / Fake-IP / Drop / GFW-IP / PCDN / IPTV / Stream)...")
     ads, ads_precise, ads_allow, allow_suffix, allow_exact = load_ads_rules()
-    ai_site, ai_ip = load_ai_rules(min_domains=300)
+    ai_site, ai_ip = load_ai_rules(min_domains=150)
     fakeip = load_fakeip_rules()
     drop = load_reject_drop_rules(allow_suffix, allow_exact)
     gfwip = load_gfwip_rules()

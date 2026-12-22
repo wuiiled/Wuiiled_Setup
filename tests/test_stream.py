@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Stream 总集 (dat 分类 × sve1r × skk) 规则集测试:
+Stream 总集 (dat 分类 × skk) 规则集测试:
 - Mihomo 分支: geosite-stream (域名) 与 geoip-stream (裸 CIDR, 无 no-resolve) 严格分离
 - Sing-box 分支: geosite-stream 复合为全量集合 (域名+keyword+wildcard+IP),
   且与 IPTV 不同 —— geoip-stream 仍独立导出 (仅 ip_cidr)
@@ -20,14 +20,14 @@ def _mock_stream_rules():
         domain_keywords={"avoddashs"},
         domain_wildcards={"netflixdnstest*.com"},
         source_kind="self",
-        sources=["Loyalsoldier dat", "sve1r/Rules-For-Quantumult-X"],
+        sources=["Loyalsoldier dat", "ruleset.skk.moe"],
     )
     ip = RuleSet(
         name="geoip-stream",
         category="geoip",
         ip_cidrs={"23.246.18.0/23", "2607:fb10::/32"},
         source_kind="self",
-        sources=["sve1r/Rules-For-Quantumult-X", "ruleset.skk.moe"],
+        sources=["ruleset.skk.moe"],
     )
     return {"geosite-stream": site, "geoip-stream": ip}
 

@@ -20,6 +20,7 @@ from core.cleaner import (
     parse_ai_rule_line,
 )
 from core.models import RuleSet
+from core.patcher import _subtract_ruleset
 
 
 def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
@@ -112,11 +113,9 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
         domain_wildcards=domain_wildcards,
         source_kind="self",
         sources=[
-            "MetaCubeX/meta-rules-dat",
+            "Loyalsoldier dat (category-ai-!cn)",
             "ruleset.skk.moe",
             "DustinWin/ruleset_geodata",
-            "VPSDance/ai-proxy-rules",
-            "dler-io/Rules",
         ],
     )
     geoip_rs = RuleSet(
@@ -125,7 +124,7 @@ def load_ai_rules(min_domains: int = 0) -> Tuple[RuleSet, RuleSet]:
         description="全球主流 AI 服务 IP 与 ASN 网段合集",
         ip_cidrs=ip_cidrs,
         source_kind="self",
-        sources=["VPSDance/ai-proxy-rules", "dler-io/Rules"],
+        sources=["ruleset.skk.moe"],
     )
     print(f"  ✅ [原创 AI]    {'geosite-ai':<26} | 规则数: {geosite_rs.total_count:,}")
     print(f"  ✅ [原创 AI]    {'geoip-ai':<26} | 规则数: {geoip_rs.total_count:,}")
@@ -316,7 +315,7 @@ def load_iptv_rules() -> Tuple[RuleSet, RuleSet]:
 
 
 def load_stream_rules(dat_map: Dict[str, RuleSet]) -> Tuple[RuleSet, RuleSet]:
-    """Build geosite-stream (dat categories + sve1r) and geoip-stream (sve1r + skk)."""
+    """Build geosite-stream (dat categories + skk non_ip/stream) and geoip-stream (skk ip/stream)."""
     feeds = fetcher.fetch_texts_parallel(providers.STREAM_URLS)
 
     domains: Set[str] = set()
@@ -358,19 +357,21 @@ def load_stream_rules(dat_map: Dict[str, RuleSet]) -> Tuple[RuleSet, RuleSet]:
         )
     for code in providers.STREAM_DAT_CATEGORIES:
         src = dat_map[code]
+        cn_view = dat_map.get(f"{code}@cn")
+        if cn_view is not None:
+            filtered = src.copy()
+            _subtract_ruleset(filtered, cn_view)
+            src = filtered
         domains |= src.domains
         domain_suffixes |= src.domain_suffixes
         domain_keywords |= src.domain_keywords
         domain_regexes |= src.domain_regexes
         domain_wildcards |= src.domain_wildcards
 
-    domains, domain_suffixes, _ = absorb_covered_domains(domains, domain_suffixes)
-    ip_cidrs = collapse_cidrs(ip_cidrs)
-
     geosite_rs = RuleSet(
         name="geosite-stream",
         category="geosite",
-        description="境外流媒体总集 (dat 分类 × sve1r ForeignMedia, 域名+keyword+wildcard)",
+        description="境外流媒体总集 (dat 分类 × skk non_ip/stream, 域名+keyword+wildcard)",
         domains=domains,
         domain_suffixes=domain_suffixes,
         domain_keywords=domain_keywords,
@@ -379,16 +380,23 @@ def load_stream_rules(dat_map: Dict[str, RuleSet]) -> Tuple[RuleSet, RuleSet]:
         source_kind="self",
         sources=[
             f"Loyalsoldier dat ({len(providers.STREAM_DAT_CATEGORIES)} 分类)",
-            "sve1r/Rules-For-Quantumult-X",
+            "ruleset.skk.moe",
         ],
     )
+    porn_view = dat_map.get("category-porn")
+    if porn_view is not None:
+        _subtract_ruleset(geosite_rs, porn_view)
+    geosite_rs.domains, geosite_rs.domain_suffixes, _ = absorb_covered_domains(
+        geosite_rs.domains, geosite_rs.domain_suffixes
+    )
+    ip_cidrs = collapse_cidrs(ip_cidrs)
     geoip_rs = RuleSet(
         name="geoip-stream",
         category="geoip",
-        description="流媒体服务 IP 网段 (sve1r + skk, 主体 Netflix Open Connect)",
+        description="流媒体服务 IP 网段 (skk ip/stream, 主体 Netflix Open Connect)",
         ip_cidrs=ip_cidrs,
         source_kind="self",
-        sources=["sve1r/Rules-For-Quantumult-X", "ruleset.skk.moe"],
+        sources=["ruleset.skk.moe"],
     )
     print(f"  ✅ [Stream]     {'geosite-stream':<26} | 规则数: {geosite_rs.total_count:,}")
     print(f"  ✅ [Stream]     {'geoip-stream':<26} | 规则数: {geoip_rs.total_count:,}")

@@ -11,8 +11,9 @@
 # 手动补丁行: 上游已收录的行在构建日志中标注 (upstream included) 并自动跳过, 保留在文件中作为记录
 # include 行属于整表合并, 随上游自行更新; 解析失败会使构建失败 (防止 cn 静默缩水)
 
-# —— SKK 国内常用域名列表 (与 geosite.dat 天灵配方 cn 合并) ——
+# —— SKK 国内常用域名与国内 CDN 列表 (与 geosite.dat 天灵配方 cn 合并) ——
 include:url:https://ruleset.skk.moe/Clash/non_ip/domestic.txt
+include:url:https://ruleset.skk.moe/Clash/non_ip/domestic_cdn.txt
 
 # —— 剥离 5 大厂海外子集及多区域云根域 (不剥离 geolocation-!cn, 保留 apple/microsoft/steam 等 @cn 国内子域) ——
 exclude:dat:alibaba@!cn

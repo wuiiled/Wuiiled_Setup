@@ -60,12 +60,19 @@ def load_custom_rules() -> Dict[str, RuleSet]:
 def load_skk_rules() -> Dict[str, RuleSet]:
     """Fetch and parse rules from ruleset.skk.moe."""
     results: Dict[str, RuleSet] = {}
-    unique_urls = list(set(providers.MIHOMO_SKK.values()))
+    all_urls = []
+    for v in providers.MIHOMO_SKK.values():
+        if isinstance(v, (list, tuple)):
+            all_urls.extend(v)
+        else:
+            all_urls.append(v)
+    unique_urls = list(dict.fromkeys(all_urls))
     with ThreadPoolExecutor(max_workers=min(len(unique_urls), 8)) as executor:
         url_cache = dict(zip(unique_urls, executor.map(fetcher.fetch_text_cached, unique_urls)))
 
-    for name, url in providers.MIHOMO_SKK.items():
-        content = url_cache.get(url, "")
+    for name, url_spec in providers.MIHOMO_SKK.items():
+        urls = url_spec if isinstance(url_spec, (list, tuple)) else (url_spec,)
+        content = "\n".join(url_cache.get(u, "") for u in urls)
         is_ip = name.startswith("geoip-") or name.lower().endswith(("_ip", "_ip.txt"))
 
         domains = set()

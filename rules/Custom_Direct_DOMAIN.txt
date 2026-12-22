@@ -69,7 +69,7 @@
 +.msftncsi.com
 
 # Akamai CDN
-+.akamaihd.net
+# +.akamaihd.net  # 公共 Akamai CDN 根域，会截胡下游海外流媒体/游戏/社媒 CDN，请按需改为具体子域
 
 # UniGetUI
 +.powershellgallery.com

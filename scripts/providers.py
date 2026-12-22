@@ -52,15 +52,10 @@ ADS_BLOCK_SOURCE_NAMES = {
 }
 
 AI_URLS = [
-    # MetaCubeX 海外 AI 分类 (classical list)
-    "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geosite/category-ai-!cn.list",
     "https://ruleset.skk.moe/List/non_ip/ai.conf",
+    "https://ruleset.skk.moe/List/ip/ai.conf",
     # DustinWin AI 规则
     "https://github.com/DustinWin/ruleset_geodata/raw/mihomo-ruleset/ai.list",
-    # VPSDance/ai-proxy-rules Global AI (每日自动更新, 含进程名/ASN/CIDR, 原生 GitHub 托管)
-    "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml",
-    # dler-io AI Suite (Clash Provider)
-    "https://github.com/dler-io/Rules/blob/main/Clash/Provider/AI%20Suite.yaml",
 ]
 
 AI_IGNORED_ASNS: set = set()
@@ -97,14 +92,14 @@ STREAM_DAT_CATEGORIES = (
     "netflix", "disney", "hbo", "hulu", "primevideo", "apple-tvplus", "youtube",
     "fox", "abc", "pbs", "bbc", "discoveryplus", "dazn",
     "spotify", "tidal", "deezer", "soundcloud", "kkbox",
-    "bahamut", "abema", "niconico", "kktv", "litv", "mytvsuper", "japonx",
+    "bahamut", "abema", "niconico", "kktv", "litv", "mytvsuper",
     "tiktok", "twitch", "viu", "tvb", "olevod",
     "tver", "hamivideo", "formula1", "hotstar", "amc", "catchplay",
     "imdb", "nhk", "rumble",
 )
 
 STREAM_URLS = [
-    "https://raw.githubusercontent.com/sve1r/Rules-For-Quantumult-X/develop/Rules/Media/ForeignMedia.list",
+    "https://ruleset.skk.moe/List/non_ip/stream.conf",
     "https://ruleset.skk.moe/List/ip/stream.conf",
 ]
 
@@ -121,7 +116,10 @@ CUSTOM_RULES = {
 
 MIHOMO_SKK = {
     "geosite-domestic": "https://ruleset.skk.moe/Clash/non_ip/domestic.txt",
-    "geosite-download": "https://ruleset.skk.moe/Clash/domainset/download.txt",
+    "geosite-download": (
+        "https://ruleset.skk.moe/Clash/domainset/download.txt",
+        "https://ruleset.skk.moe/List/non_ip/download.conf",
+    ),
     "geosite-microsoft-cdn": "https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt",
     "geosite-apple-services": "https://ruleset.skk.moe/Clash/non_ip/apple_services.txt",
     "geosite-apple-cn": "https://ruleset.skk.moe/Clash/non_ip/apple_cn.txt",

@@ -91,9 +91,8 @@ class AISourceTripwireTest(unittest.TestCase):
         cache_dir = os.path.join(_SCRIPTS, "..", ".tmp-equiv")
         os.makedirs(cache_dir, exist_ok=True)
         ai_urls = [
-            ("ai_meta", "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list"),
+            ("ai_skk", "https://ruleset.skk.moe/List/non_ip/ai.conf"),
             ("ai_dustin", "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/ai.list"),
-            ("ai_vpsdance", "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml"),
         ]
         compared = 0
         for name, url in ai_urls:
