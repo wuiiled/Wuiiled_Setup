@@ -5,6 +5,8 @@ lint_artifacts/构建守卫覆盖。)"""
 import os
 import unittest
 
+import pytest
+
 from core.cleaner import clean_domain_entry
 from core.patcher import _parse_patch_line
 
@@ -87,6 +89,7 @@ class AISourceTripwireTest(unittest.TestCase):
             print(f"  [equiv] {name} 拉取失败跳过: {e}")
             return None
 
+    @pytest.mark.e2e
     def test_ai_sources_no_domain_prefix(self):
         cache_dir = os.path.join(_SCRIPTS, "..", ".tmp-equiv")
         os.makedirs(cache_dir, exist_ok=True)

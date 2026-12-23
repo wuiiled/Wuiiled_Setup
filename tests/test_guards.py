@@ -16,11 +16,14 @@ def _full_tree(tmp_path):
             p = tmp_path / branch / sub
             p.mkdir(parents=True, exist_ok=True)
             (p / f"{name}.txt").write_text("example.org\n", encoding="utf-8")
-    for name in ("geosite-cn", "geosite-ad", "geosite-ad-precise", "geosite-ad-allow", "geosite-!cn"):
+    for name in (
+        "geosite-cn", "geosite-ad", "geosite-ad-precise", "geosite-ad-allow",
+        "geosite-!cn", "geosite-ai", "geosite-stream",
+    ):
         p = tmp_path / "mihomo" / "geosite"
         p.mkdir(parents=True, exist_ok=True)
         (p / f"{name}.txt").write_text("example.org\n", encoding="utf-8")
-    for name in ("geoip-cn", "geoip-gfw"):
+    for name in ("geoip-cn", "geoip-gfw", "geoip-ai", "geoip-stream"):
         p = tmp_path / "mihomo" / "geoip"
         p.mkdir(parents=True, exist_ok=True)
         (p / f"{name}.txt").write_text("203.0.113.0/24\n", encoding="utf-8")

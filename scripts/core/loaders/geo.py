@@ -107,9 +107,6 @@ TIANLING_GEOIPS = {
 
 CN_OVERSEAS_EXCLUDE_PATH = "rules/addons/cn-overseas-exclude.txt"
 
-# 需原生剥离 @cn 国内子域的海外品牌集合 (让国区子域自然落入下游 geosite-cn 直连)
-STRIP_CN_ATTR_GEOSITES = {"geosite-microsoft"}
-
 # 国内核心大厂独立集合: 直接取自 geosite.dat，按 geosite-cn-core 同款逻辑剥离非 CN 与共享海外剔除清单
 CN_BRAND_GEOSITES: Dict[str, str] = {
     "geosite-alibaba": "alibaba",
@@ -185,11 +182,6 @@ def load_geo_rules() -> Tuple[Dict[str, RuleSet], Dict[str, RuleSet]]:
         rs.source_kind = "dat"
         rs.sources = ["Loyalsoldier/v2ray-rules-dat"]
         rs.dat_code = code
-        if out_name in STRIP_CN_ATTR_GEOSITES:
-            cn_view = source_map.get(f"{code}@cn")
-            if cn_view is not None:
-                _subtract_ruleset(rs, cn_view)
-                rs.description = f"Loyalsoldier 权威提纯 ({code}, 已剥离 @cn)"
         print(f"  ✅ [源头 GeoSite] {out_name:<26} | 规则数: {rs.total_count:,}")
         results[out_name] = rs
 

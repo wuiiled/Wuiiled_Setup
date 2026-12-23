@@ -55,9 +55,16 @@ def lint(output_base="output"):
                     continue
                 try:
                     with open(f, encoding="utf-8") as jf:
-                        json.load(jf)
+                        data = json.load(jf)
                 except Exception as e:
                     add(rel, 0, f"JSON 解析失败: {e}")
+                    continue
+                if branch == "singbox":
+                    rules = data.get("rules") if isinstance(data, dict) else None
+                    if not isinstance(rules, list) or not rules:
+                        add(rel, 0, "singbox JSON 缺少非空 rules 数组")
+                    elif any(not isinstance(r, dict) or not r for r in rules):
+                        add(rel, 0, "singbox JSON 含空规则对象 {} (全匹配风险)")
                 continue
             if not f.endswith((".txt", ".conf", ".list")):
                 continue

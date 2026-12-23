@@ -17,7 +17,7 @@ if _SCRIPTS_DIR not in sys.path:
 
 import utils
 from core.cleaner import domain_ancestors
-from core.loaders.geo import STRIP_CN_ATTR_GEOSITES, TIANLING_GEOIPS, TIANLING_GEOSITES
+from core.loaders.geo import TIANLING_GEOIPS, TIANLING_GEOSITES
 from core.patcher import load_patch_file
 
 CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "wuiiled_setup", "tianling_diff")
@@ -115,9 +115,6 @@ def _compare_group(
     extra_only_pairs: list,
 ):
     for upstream_tag, local_name in sorted(mapping.items()):
-        if local_name in STRIP_CN_ATTR_GEOSITES:
-            print(f"  ⏭️  {local_name:<28} 已原生剥离 @cn, 跳过 0-Diff")
-            continue
         local_srs = os.path.join(local_dir, f"{local_name}.srs")
         if not os.path.exists(local_srs):
             print(f"  ⏭️  {local_name:<28} 本地未构建, 跳过")

@@ -144,7 +144,7 @@ RULE_METADATA: Dict[str, Dict[str, str]] = {
     "geosite-akamai": {"desc": "Akamai 全球核心 CDN 与边缘加速"},
     "geosite-vercel": {"desc": "Vercel 前端云开发与部署托管平台"},
     "geosite-netlify": {"desc": "Netlify 静态网站托管与 Serverless"},
-    "geosite-microsoft": {"desc": "Microsoft 微软海外产品与 Office 365 (已剥离 @cn 国内子域)"},
+    "geosite-microsoft": {"desc": "Microsoft 微软全球产品与 Office 365"},
     "geosite-microsoft-cdn": {"desc": "Microsoft 微软全球资源分发 CDN"},
     "geosite-onedrive": {"desc": "Microsoft OneDrive 云端存储服务"},
     "geosite-google": {"desc": "Google 全球核心产品生态与服务"},

@@ -48,7 +48,10 @@ def validate_output_invariants(
             elif min_counts and name in min_counts and n < min_counts[name]:
                 problems.append(f"{branch}/{sub}/{name}.txt 条数异常偏低 ({n} < {min_counts[name]})")
 
-    for name in ("geosite-cn", "geosite-ad", "geosite-ad-precise", "geosite-ad-allow", "geosite-!cn"):
+    for name in (
+        "geosite-cn", "geosite-ad", "geosite-ad-precise", "geosite-ad-allow",
+        "geosite-!cn", "geosite-ai", "geosite-stream",
+    ):
         p = os.path.join(output_base, "mihomo", "geosite", f"{name}.txt")
         n = _count_nonempty_lines(p)
         if n == 0:
@@ -56,7 +59,7 @@ def validate_output_invariants(
         elif min_counts and name in min_counts and n < min_counts[name]:
             problems.append(f"mihomo/geosite/{name}.txt 条数异常偏低 ({n} < {min_counts[name]})")
 
-    for name in ("geoip-cn", "geoip-gfw"):
+    for name in ("geoip-cn", "geoip-gfw", "geoip-ai", "geoip-stream"):
         p = os.path.join(output_base, "mihomo", "geoip", f"{name}.txt")
         n = _count_nonempty_lines(p)
         if n == 0:
