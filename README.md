@@ -66,7 +66,7 @@ GeoSite 规则直接拉取并解析 Loyalsoldier 官方最新 `geosite.dat` 二�
 | :--- | :--- | :--- |
 | **`geosite-stream`** | **境外流媒体总集**<br>*(dat 39 分类 × sve1r 深度合成, 域名+keyword+wildcard)* | `Loyalsoldier dat` · `sve1r/Rules-For-Quantumult-X` |
 | **`geoip-stream`** | **流媒体服务 IP 网段**<br>*(IPv4/IPv6 聚合, 主体 Netflix Open Connect)* | `sve1r/Rules-For-Quantumult-X` · `ruleset.skk.moe` |
-| **`geosite-ad`** | **终极去广告 / 防追踪**<br>*(前缀树吸收去重，剔除误杀项)* | AdGuard 官方列表 (1/3) · Adobe Telemetry (`a.dove.isdumb.one`) · `TG-Twilight/AWAvenue-Ads-Rule` · `OISD Small` · `anti-AD` · `HaGeZi Light` · 本地补丁 |
+| **`geosite-ad`** | **终极去广告 / 防追踪**<br>*(前缀树吸收去重，剔除误杀项)* | `AdGuard DNS filter` · Adobe Telemetry (`a.dove.isdumb.one`) · `TG-Twilight/AWAvenue-Ads-Rule` · `ruleset.skk.moe` (`reject` + `reject-drop`) · 本地补丁 |
 | **`geosite-ai`** | **全球主流 AI 服务合集**<br>*(自研列表 ∪ dat category-ai-!cn，Sing-box 复合含域名/进程/IP)* | `MetaCubeX` · `skk.moe` · `DustinWin` · `VPSDance/ai-proxy-rules` · `dler-io/Rules` · dat `category-ai-!cn` |
 | **`geoip-ai`** | **全球主流 AI 服务 IP 与 ASN 网段**<br>*(含 IP-ASN 自动转换 CIDR，供 Mihomo 独立订阅)* | `VPSDance/ai-proxy-rules` · `dler-io/Rules` · `ipverse/as-ip-blocks` · `RIPEstat` |
 | **`geosite-fakeip-filter`** | **Fake-IP 排除名单**<br>*(正则压缩，消除冗余)* | `OpenClash` · `ShellCrash` · `ruleset.skk.moe` · 本地补丁 (`fake-ip-addon.txt`) |
@@ -75,7 +75,7 @@ GeoSite 规则直接拉取并解析 Loyalsoldier 官方最新 `geosite.dat` 二�
 | **`geoip-gfw`** | **GFW 投毒 IP 与劫持靶心网段** | `pmkol/easymosdns` (`gfw_ip_list`) |
 
 > [!TIP]
-> **🛡️ 智能白名单防误杀**：`geosite-ad` 与 `geosite-reject-drop` 统一消费 [`wuiiled/ad-whitelist-bot`](https://github.com/wuiiled/ad-whitelist-bot) 合成的双档误报白名单（后缀档 + 精确档 eTLD+1，整合了 `anti-AD` / `AWAvenue` / `AdGuard DNS filter` / `Cats-Team` / `anudeepND`）及本地 `exclude-keyword.txt`、`Custom_Direct_DOMAIN.txt`，在阻止同族广告规则连坐漏放的同时杜绝正常业务断流。
+> **🛡️ 智能白名单防误杀**：`geosite-ad` 与 `geosite-reject-drop` 统一消费 [`wuiiled/ad-whitelist-bot`](https://github.com/wuiiled/ad-whitelist-bot) 合成的双档误报白名单（后缀档 + 精确档 eTLD+1，整合了 `AdGuard DNS filter` / `AWAvenue` / `anti-AD` 溯源裁决及人工兜底）及本地 `exclude-keyword.txt`、`Custom_Direct_DOMAIN.txt`，在阻止同族广告规则连坐漏放的同时杜绝正常业务断流。
 
 </details>
 

@@ -20,18 +20,14 @@ ALLOW_EXACT_URLS = [
 ADS_BLOCK_URLS = [
     # AdGuard DNS Filter
     "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt",
-    # Peter Lowe's Blocklist
-    "https://adguardteam.github.io/HostlistsRegistry/assets/filter_3.txt",
     # Adobe Telemetry (Pi-hole 精确语义列表: loader 侧剥离已被具体子域覆盖的裸根域 adobe.io)
     "https://a.dove.isdumb.one/pihole.txt",
     # AWAvenue Ads Rule Geosite No.Unwelcome
     "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Adguard-No.Unwelcome.txt",
-    # OISD Small (官方直链; fetcher 内置 sjhgvr 镜像回退)
-    "https://small.oisd.nl",
-    # anti-AD
-    "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-adguard.txt",
-    # Hagezi Blocklists Light
-    "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt",
+    # Sukka Reject (高信噪比国内+国际去广告域名集)
+    "https://ruleset.skk.moe/List/domainset/reject.conf",
+    # Sukka Reject-Drop (纯遥测/埋点补充, 兼顾 OxiDNS 直连层国内遥测拦截)
+    "https://ruleset.skk.moe/List/non_ip/reject-drop.conf",
 ]
 
 # 精确匹配型广告源: 仅应剥离存在同族具体子域的裸根域, 防止后缀化连坐正常业务子域
@@ -42,13 +38,10 @@ EXACT_SEMANTIC_AD_URLS = frozenset({
 # 来源画像: 完整 URL -> 展示名 (与 ADS_BLOCK_URLS 单一事实源绑定)
 ADS_BLOCK_SOURCE_NAMES = {
     "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt": "AdGuard DNS filter",
-    "https://adguardteam.github.io/HostlistsRegistry/assets/filter_3.txt": "Peter Lowe",
     "https://a.dove.isdumb.one/pihole.txt": "isdumb/Pi-hole",
-    "https://small.oisd.nl": "OISD Small",
-    "https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_small.txt": "OISD Small",
-    "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-adguard.txt": "anti-AD",
-    "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt": "HaGeZi",
     "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Adguard-No.Unwelcome.txt": "AWAvenue (广告+隐私)",
+    "https://ruleset.skk.moe/List/domainset/reject.conf": "ruleset.skk.moe (reject)",
+    "https://ruleset.skk.moe/List/non_ip/reject-drop.conf": "ruleset.skk.moe (reject-drop)",
 }
 
 AI_URLS = [
