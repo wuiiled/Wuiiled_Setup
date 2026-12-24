@@ -23,6 +23,36 @@ from core.patcher import load_patch_file
 CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "wuiiled_setup", "tianling_diff")
 GEOSITE_FIELDS = ("domain", "domain_suffix", "domain_keyword", "domain_regex")
 GEOIP_FIELDS = ("ip_cidr",)
+UPSTREAM_SOURCE_REPOS = {
+    "sing-geosite": "Loyalsoldier/v2ray-rules-dat",
+    "sing-geoip": "Loyalsoldier/geoip",
+}
+
+
+def _fetch_latest_release_tag(repo: str) -> str:
+    """查询 GitHub 仓库最新 Release tag; 失败返回空串 (不影响原有严格校验)。"""
+    headers = {"User-Agent": "Wuiiled-Diff/1.0", "Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/releases/latest", headers=headers
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return str(json.loads(resp.read().decode("utf-8")).get("tag_name") or "").strip()
+    except Exception:
+        return ""
+
+
+def _is_tianling_lagging(tianling_repo: str) -> tuple:
+    """检查天灵仓库最新 tag 是否滞后于对应的 Loyalsoldier 源头仓库。"""
+    source_repo = UPSTREAM_SOURCE_REPOS.get(tianling_repo)
+    if not source_repo:
+        return False, "", ""
+    loyal_tag = _fetch_latest_release_tag(source_repo)
+    tl_tag = _fetch_latest_release_tag(f"1715173329/{tianling_repo}")
+    return bool(loyal_tag and tl_tag and tl_tag < loyal_tag), loyal_tag, tl_tag
 
 
 def fetch_upstream_srs(repo: str, tag: str, no_cache: bool = False) -> str:
@@ -114,6 +144,15 @@ def _compare_group(
     diff_pairs: list,
     extra_only_pairs: list,
 ):
+    is_lagging, loyal_tag, tl_tag = (
+        (False, "", "") if args.strict_extra else _is_tianling_lagging(repo)
+    )
+    if is_lagging:
+        print(
+            f"  ⚠️  [{repo}] 天灵上游版本滞后 (Loyalsoldier={loyal_tag} > "
+            f"1715173329/{repo}={tl_tag}), 本组差异降级为告警不拦截"
+        )
+
     for upstream_tag, local_name in sorted(mapping.items()):
         local_srs = os.path.join(local_dir, f"{local_name}.srs")
         if not os.path.exists(local_srs):
@@ -154,7 +193,11 @@ def _compare_group(
                 up_fields, missing_diffs, args.max_drift_ratio, args.max_drift_count
             )
         )
-        if is_minor_drift:
+        if is_lagging and set_diffs:
+            extra_only_pairs.append((local_name, set_diffs))
+            detail = "; ".join(f"{k} {kind} {len(items)} 条 如{items[:3]}" for k, kind, items in set_diffs)
+            print(f"  ⚠️  {local_name:<28} 上游版本滞后 ({tl_tag} < {loyal_tag}, 不拦截): {detail}")
+        elif is_minor_drift:
             extra_only_pairs.append((local_name, set_diffs))
             detail = "; ".join(f"{k} {kind} {len(items)} 条 如{items[:3]}" for k, kind, items in set_diffs)
             print(f"  ⚠️  {local_name:<28} 轻微上游发布漂移 (<=1%, 不拦截): {detail}")

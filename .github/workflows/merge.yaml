@@ -93,6 +93,8 @@ jobs:
         python3 scripts/main.py
 
     - name: Validate 0-Diff & artifact grammar
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         export LC_ALL=C
         # push / 手动触发每次强制 0-Diff; 定时构建每周日执行一次上游漂移巡检

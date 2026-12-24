@@ -98,6 +98,18 @@ def test_diff_tianling_minor_upstream_drift_guard():
     up_small = {"ip_cidr": {f"10.0.{i}.0/24" for i in range(12)}}
     assert diff_tianling._is_minor_upstream_drift(up_small, [("ip_cidr", "missing", ["a"])]) is False
 
+    # 上游版本滞后检测: 天灵 tag < Loyalsoldier tag 才判定滞后
+    orig_fetch = diff_tianling._fetch_latest_release_tag
+    try:
+        diff_tianling._fetch_latest_release_tag = lambda r: (
+            "202612240016" if r == "Loyalsoldier/geoip" else "202612170015"
+        )
+        assert diff_tianling._is_tianling_lagging("sing-geoip") == (True, "202612240016", "202612170015")
+        diff_tianling._fetch_latest_release_tag = lambda _r: "202612240016"
+        assert diff_tianling._is_tianling_lagging("sing-geoip") == (False, "202612240016", "202612240016")
+    finally:
+        diff_tianling._fetch_latest_release_tag = orig_fetch
+
 
 def test_parse_ai_rule_line_domain_regex_and_validation():
     assert parse_ai_rule_line(r"DOMAIN-REGEX,.*pcdn.*biliapi\.net$") == ("domain_regex", r".*pcdn.*biliapi\.net$")
