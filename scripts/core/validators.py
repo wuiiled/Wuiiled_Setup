@@ -67,6 +67,25 @@ def validate_output_invariants(
         elif min_counts and name in min_counts and n < min_counts[name]:
             problems.append(f"mihomo/geoip/{name}.txt 条数异常偏低 ({n} < {min_counts[name]})")
 
+    for name in (
+        "geosite-cn", "geosite-ad", "geosite-ad-precise", "geosite-ad-allow",
+        "geosite-!cn", "geosite-ai", "geosite-stream",
+    ):
+        p = os.path.join(output_base, "loon", "geosite", f"{name}.list")
+        n = _count_nonempty_lines(p)
+        if n == 0:
+            problems.append(f"loon/geosite/{name}.list 缺失或为空")
+        elif min_counts and name in min_counts and n < min_counts[name]:
+            problems.append(f"loon/geosite/{name}.list 条数异常偏低 ({n} < {min_counts[name]})")
+
+    for name in ("geoip-cn", "geoip-gfw", "geoip-ai", "geoip-stream"):
+        p = os.path.join(output_base, "loon", "geoip", f"{name}.list")
+        n = _count_nonempty_lines(p)
+        if n == 0:
+            problems.append(f"loon/geoip/{name}.list 缺失或为空")
+        elif min_counts and name in min_counts and n < min_counts[name]:
+            problems.append(f"loon/geoip/{name}.list 条数异常偏低 ({n} < {min_counts[name]})")
+
     for name in ("geosite-ad", "geosite-httpdns", "geosite-pcdn"):
         p = os.path.join(output_base, "adg", f"{name}.txt")
         n = _count_nonempty_lines(p)

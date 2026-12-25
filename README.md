@@ -8,7 +8,7 @@
 [![Tests](https://github.com/wuiiled/Wuiiled_Setup/actions/workflows/test.yaml/badge.svg)](https://github.com/wuiiled/Wuiiled_Setup/actions/workflows/test.yaml)
 ![Rulesets](https://img.shields.io/badge/%E6%A0%87%E5%87%86%E8%A7%84%E5%88%99%E9%9B%86-113%2B-blue)
 ![0-Diff](https://img.shields.io/badge/0--Diff%20%E6%B5%8B%E8%AF%95-100%25%20PASS-brightgreen)
-![Branches](https://img.shields.io/badge/%E8%AE%A2%E9%98%85%E5%88%86%E6%94%AF-5-blue)
+![Branches](https://img.shields.io/badge/%E8%AE%A2%E9%98%85%E5%88%86%E6%94%AF-6-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 一个高度自动化、零平台耦合、多客户端生态的无服务器（Serverless）网络分流规则构建与分发引擎。
@@ -28,6 +28,7 @@
 | :---: | :---: | :--- |
 | 📦 **Sing-box** | [`singbox`](../../tree/singbox) | 高性能 `.srs` 二进制 + `.json`（Version 5，兼容 1.14.x） |
 | 📦 **Mihomo (Clash Meta)** | [`mihomo`](../../tree/mihomo) | 高性能 `.mrs` 二进制 + `.txt` |
+| 📦 **Loon** | [`loon`](../../tree/loon) | 原生 `[Remote Rule]` `.list`（含 `DOMAIN-WILDCARD` / `IP-CIDR6` / `PROCESS-NAME`） |
 | 📦 **SmartDNS** | [`smartdns`](../../tree/smartdns) | OxiDNS/MosDNS 兼容语法（裸域名=后缀 + `full:` 精确 + `keyword:`/`regexp:`），供 OxiDNS 订阅 |
 | 📦 **MosDNS** | [`mosdns-x`](../../tree/mosdns-x) | MosDNS-X 适配的 `domain:` / `full:` 语法 |
 | 📦 **AdGuard Home** | [`adg`](../../tree/adg) | 标准 AdGuard 过滤语法（`\|\|拦截^` + `@@\|\|放行^`） |

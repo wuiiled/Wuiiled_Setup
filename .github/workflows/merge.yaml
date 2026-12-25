@@ -117,7 +117,7 @@ jobs:
         deploy_branch() {
           local TARGET=$1
           case "$TARGET" in
-            mihomo|adg|mosdns-x|singbox|smartdns) ;;
+            mihomo|loon|adg|mosdns-x|singbox|smartdns) ;;
             *) echo "Invalid target: $TARGET" && return 1 ;;
           esac
           echo "🚀 Checking & deploying branch: $TARGET"
@@ -169,7 +169,7 @@ jobs:
         }
 
         fail=0
-        for TARGET in mihomo adg mosdns-x singbox smartdns; do
+        for TARGET in mihomo loon adg mosdns-x singbox smartdns; do
           ok=0
           for attempt in 1 2 3; do
             if deploy_branch "$TARGET"; then ok=1; break; fi

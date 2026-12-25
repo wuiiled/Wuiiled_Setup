@@ -3,6 +3,7 @@
 
 import build_singbox
 import lint_artifacts
+import providers
 from core import fetcher
 from core.cleaner import (
     absorb_covered_domains,
@@ -36,7 +37,7 @@ def test_static_asset_extensions_rejected():
 
 
 def test_lint_rejects_whitespace_in_mihomo_lines(tmp_path):
-    for br in ("singbox", "mihomo", "smartdns", "mosdns-x", "adg"):
+    for br in providers.TARGET_BRANCHES:
         (tmp_path / br).mkdir()
     bad_file = tmp_path / "mihomo" / "geosite-test.txt"
     bad_file.write_text("Mijia Cloud\nvalid.example.com\n", encoding="utf-8")

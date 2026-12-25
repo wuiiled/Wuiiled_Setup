@@ -9,6 +9,7 @@ from typing import Dict, List
 BRANCH_META = {
     "singbox":  ("📦", "Sing-box",  ".srs / .json"),
     "mihomo":   ("📦", "Mihomo (Clash Meta)", ".mrs / .txt"),
+    "loon":     ("📦", "Loon", ".list"),
     "smartdns": ("📦", "SmartDNS",  "OxiDNS mosdns syntax"),
     "mosdns-x": ("📦", "MosDNS-X",  "domain: / full:"),
     "adg":      ("📦", "AdGuard Home", "AdGuard filter"),

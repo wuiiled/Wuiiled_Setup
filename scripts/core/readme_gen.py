@@ -211,6 +211,15 @@ def _client_example_lines(target: str, repo: str) -> List[str]:
             f'    url: "https://raw.githubusercontent.com/{repo}/mihomo/rules/geosite/geosite-ad.mrs"\n'
             "    path: ./ruleset/geosite-ad.mrs\n    interval: 86400",
         ),
+        "loon": (
+            "🛠️ Loon 配置示例",
+            "在配置文件的 `[Remote Rule]` 中添加远程规则订阅（支持 `DOMAIN-WILDCARD` 需 Loon 3.5.3 build 1008+；`geoip-cn.list` 不含 `no-resolve` 可作国内兜底，其余 IP 规则均带 `no-resolve`）：",
+            "ini",
+            "[Remote Rule]\n"
+            f"https://raw.githubusercontent.com/{repo}/loon/rules/geosite/geosite-ad.list, policy=REJECT, tag=AdBlock, enabled=true\n"
+            f"https://raw.githubusercontent.com/{repo}/loon/rules/geosite/geosite-cn.list, policy=DIRECT, tag=China, enabled=true\n"
+            f"https://raw.githubusercontent.com/{repo}/loon/rules/geoip/geoip-cn.list, policy=DIRECT, tag=ChinaIP, enabled=true",
+        ),
         "smartdns": (
             "🛠️ OxiDNS / MosDNS 配置示例",
             "规则文件为 OxiDNS/MosDNS 兼容语法（注意：本分支产出适配 OxiDNS 的裸域名后缀 + `full:` 精确 + `keyword:`/`regexp:` 规则，非传统 SmartDNS 语法）。在 `domain_set` 插件中引用：",
@@ -375,6 +384,21 @@ def generate_branch_readme(target: str, output_base_dir: str, repo: str = "wuiil
                 lines.append(f"| **`{bname}`** | {_rule_desc(target, bname)} | {_render_note(bname, manifest)} | `{count_str}` | {mrs_link} | {txt_link} |")
             lines.append("")
 
+        elif target == "loon":
+            lines.extend([
+                "| 规则名称 | 描述 | 说明/包含 | 条数 | 订阅链接 (.list) |",
+                "| :--- | :--- | :--- | ---: | :---: |",
+            ])
+            for bname, location, file_prefix in cat_items:
+                rendered_rules.add(bname)
+                list_p = file_prefix + ".list"
+                count = count_file_rules(list_p)
+                count_str = f"{count:,}" if count > 0 else "-"
+                rel_dir = "geosite" if location == "geosite" else "geoip"
+                url = f"https://raw.githubusercontent.com/{repo}/{target}/rules/{rel_dir}/{bname}.list"
+                lines.append(f"| **`{bname}`** | {_rule_desc(target, bname)} | {_render_note(bname, manifest)} | `{count_str}` | [📥 LIST]({url}) |")
+            lines.append("")
+
         else:
             lines.extend([
                 "| 规则名称 | 描述 | 条数 | 订阅链接 |",
@@ -398,11 +422,11 @@ def generate_branch_readme(target: str, output_base_dir: str, repo: str = "wuiil
     remaining_roots = sorted(set(root_files.keys()) - rendered_rules)
     if remaining_geosites or remaining_geoips or remaining_roots:
         lines.extend(["### 📌 其他规则集", "", "| 规则文件 | 条数 | 订阅 |", "| :--- | ---: | :---: |"])
-        ext = ".srs" if target == "singbox" else (".mrs" if target == "mihomo" else ".txt")
+        ext = ".srs" if target == "singbox" else (".mrs" if target == "mihomo" else (".list" if target == "loon" else ".txt"))
         for sub, bnames in (("geosite", remaining_geosites), ("geoip", remaining_geoips)):
             sub_dir = geosite_dir if sub == "geosite" else geoip_dir
             for bname in bnames:
-                p = os.path.join(sub_dir, f"{bname}.txt")
+                p = os.path.join(sub_dir, f"{bname}{'.list' if target == 'loon' else '.txt'}")
                 if not os.path.exists(p):
                     p = os.path.join(sub_dir, f"{bname}.json")
                 count = count_file_rules(p)

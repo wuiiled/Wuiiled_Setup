@@ -10,6 +10,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 import build_adg
+import build_loon
 import build_mihomo
 import build_mosdns
 import build_singbox
@@ -52,6 +53,7 @@ def main():
         futures = {
             "Sing-box": executor.submit(build_singbox.run_all, dict(rules)),
             "Mihomo": executor.submit(build_mihomo.run_all, dict(rules)),
+            "Loon": executor.submit(build_loon.run_all, dict(rules)),
             "SmartDNS": executor.submit(build_smartdns.run_all, dict(rules)),
             "MosDNS": executor.submit(build_mosdns.run_all, dict(rules)),
             "AdGuard Home": executor.submit(build_adg.run_all, dict(rules)),

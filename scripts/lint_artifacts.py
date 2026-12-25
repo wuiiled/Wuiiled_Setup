@@ -86,6 +86,36 @@ def lint(output_base="output"):
                         dom = l.removeprefix("@@").removeprefix("||").removesuffix("^")
                         if not is_valid_domain(dom, allow_tld=True):
                             add(rel, i, f"{branch} 域名异常: {l[:50]!r}")
+                    elif branch == "loon":
+                        parts = l.split(",", 1)
+                        if len(parts) != 2 or not parts[1].strip():
+                            add(rel, i, f"loon 规则缺少参数: {l[:50]!r}")
+                            continue
+                        rtype, rest = parts[0].strip(), parts[1].strip()
+                        if rtype in ("DOMAIN", "DOMAIN-SUFFIX"):
+                            if "," in rest or not is_valid_domain(rest, allow_tld=True):
+                                add(rel, i, f"loon 域名异常: {l[:50]!r}")
+                        elif rtype in ("DOMAIN-KEYWORD", "DOMAIN-WILDCARD"):
+                            if "," in rest or any(ch.isspace() for ch in rest):
+                                add(rel, i, f"loon 关键字/通配异常: {l[:50]!r}")
+                        elif rtype in ("IP-CIDR", "IP-CIDR6"):
+                            ip_parts = [p.strip() for p in rest.split(",")]
+                            cidr = ip_parts[0]
+                            is_v6 = ":" in cidr
+                            if (
+                                len(ip_parts) > 2
+                                or (len(ip_parts) == 2 and ip_parts[1] != "no-resolve")
+                                or "/" not in cidr
+                                or (rtype == "IP-CIDR" and is_v6)
+                                or (rtype == "IP-CIDR6" and not is_v6)
+                                or not is_valid_ip_or_cidr(cidr)
+                            ):
+                                add(rel, i, f"loon CIDR 异常: {l[:50]!r}")
+                        elif rtype == "PROCESS-NAME":
+                            if not rest:
+                                add(rel, i, f"loon 进程名为空: {l[:50]!r}")
+                        else:
+                            add(rel, i, f"loon 不支持的规则类型: {l[:50]!r}")
                     elif is_geoip:
                         if not is_valid_ip_or_cidr(l):
                             add(rel, i, f"geoip 异常行: {l[:50]!r}")

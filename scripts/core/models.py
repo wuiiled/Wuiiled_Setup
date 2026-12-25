@@ -212,3 +212,33 @@ class RuleSet:
                 if rx:
                     lines.append(f"regexp:{rx}")
         return lines
+
+    def to_loon_lines(self, no_resolve: bool = True) -> List[str]:
+        """
+        Generate line list for Loon [Remote Rule] (.list) files (policy-free).
+        Supported types per Loon Wiki (build 1008+):
+          - DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-WILDCARD
+          - IP-CIDR / IP-CIDR6 (with optional `,no-resolve`)
+          - PROCESS-NAME (macOS; iOS/tvOS safely ignore; quoted if containing comma)
+        `domain_regexes` are omitted because Loon has no DOMAIN-REGEX rule type.
+        """
+        lines: List[str] = []
+        suffix_clean = {s.lstrip(".") for s in self.domain_suffixes if s.lstrip(".")}
+        for d in sorted(self.domains):
+            clean_d = d.strip()
+            if clean_d and clean_d not in suffix_clean:
+                lines.append(f"DOMAIN,{clean_d}")
+        for s in sorted(suffix_clean):
+            lines.append(f"DOMAIN-SUFFIX,{s}")
+        for k in sorted(self.domain_keywords):
+            lines.append(f"DOMAIN-KEYWORD,{k}")
+        for w in sorted(self.domain_wildcards):
+            lines.append(f"DOMAIN-WILDCARD,{w}")
+        suffix_opt = ",no-resolve" if no_resolve else ""
+        for cidr in sorted(self.ip_cidrs):
+            prefix = "IP-CIDR6" if ":" in cidr else "IP-CIDR"
+            lines.append(f"{prefix},{cidr}{suffix_opt}")
+        for p in sorted(self.process_names):
+            val = f'"{p}"' if "," in p else p
+            lines.append(f"PROCESS-NAME,{val}")
+        return lines

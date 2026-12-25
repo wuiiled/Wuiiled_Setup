@@ -27,6 +27,18 @@ def _full_tree(tmp_path):
         p = tmp_path / "mihomo" / "geoip"
         p.mkdir(parents=True, exist_ok=True)
         (p / f"{name}.txt").write_text("203.0.113.0/24\n", encoding="utf-8")
+    for name in (
+        "geosite-cn", "geosite-ad", "geosite-ad-precise", "geosite-ad-allow",
+        "geosite-!cn", "geosite-ai", "geosite-stream",
+    ):
+        p = tmp_path / "loon" / "geosite"
+        p.mkdir(parents=True, exist_ok=True)
+        (p / f"{name}.list").write_text("DOMAIN-SUFFIX,example.org\n", encoding="utf-8")
+    for name in ("geoip-cn", "geoip-gfw", "geoip-ai", "geoip-stream"):
+        p = tmp_path / "loon" / "geoip"
+        p.mkdir(parents=True, exist_ok=True)
+        line = "203.0.113.0/24" if name == "geoip-cn" else "203.0.113.0/24,no-resolve"
+        (p / f"{name}.list").write_text(f"IP-CIDR,{line}\n", encoding="utf-8")
     for name in ("geosite-ad", "geosite-httpdns", "geosite-pcdn"):
         p = tmp_path / "adg"
         p.mkdir(parents=True, exist_ok=True)

@@ -4,7 +4,7 @@ Upstream URL definitions and custom rule mappings.
 All local addons and custom rules are loaded directly from disk in core/loaders.
 """
 
-TARGET_BRANCHES = ("singbox", "mihomo", "smartdns", "mosdns-x", "adg")
+TARGET_BRANCHES = ("singbox", "mihomo", "loon", "smartdns", "mosdns-x", "adg")
 
 # 白名单双层产物 (wuiiled/ad-whitelist-bot 唯一合成点):
 #   main  = 后缀档 — 策展引用层 + 深条目, 放行语义覆盖其全部子域
