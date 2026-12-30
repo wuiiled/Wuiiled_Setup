@@ -103,3 +103,9 @@
 +.epg.v1.mk
 +.epg.aptv.app
 +.gdcucc.v1.mk
+
+# 微信 DNS 调度（放行 skk reject.conf 中的微信 HTTPDNS）
++.dns.weixin.qq.com
++.udns.weixin.qq.com
++.aedns.weixin.qq.com
++.dns.weixin.qq.com.cn
